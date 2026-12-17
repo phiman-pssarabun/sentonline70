@@ -72,13 +72,13 @@
         .main-container {
             flex: 1;
             width: 100%;
-            max-width: 1050px;
+            max-width: 1080px;
             margin: 0 auto;
             padding: 0 12px;
         }
 
         .form-card {
-            max-width: 750px;
+            max-width: 780px;
             margin: 20px auto;
             background: var(--white);
             padding: 26px 30px 30px 30px;
@@ -138,6 +138,23 @@
         .form-control:focus, .form-select:focus {
             border-color: var(--primary-light);
             box-shadow: 0 0 0 4px rgba(26, 82, 118, 0.1);
+        }
+
+        .pdf-preview-box {
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+            padding: 12px;
+            display: none;
+        }
+
+        .pdf-preview-frame {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
         }
 
         .btn-submit {
@@ -204,18 +221,51 @@
             line-height: 1.45;
         }
 
-        .btn-open-desktop {
+        .action-btn-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .btn-act-download {
             background: var(--main-gradient);
-            color: white !important;
-            padding: 6px 12px;
+            color: #ffffff !important;
+            padding: 6px 10px;
             border-radius: 8px;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             font-weight: 600;
-            white-space: nowrap;
+            border: none;
+        }
+
+        .btn-act-edit {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-act-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .mobile-item-card {
@@ -225,21 +275,6 @@
             margin-bottom: 12px;
             border: 1px solid #e2e8f0;
             box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-        }
-
-        .btn-open {
-            background: var(--main-gradient);
-            color: white !important;
-            padding: 9px 16px;
-            border-radius: 12px;
-            font-size: 0.86rem;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-weight: 600;
-            width: 100%;
-            justify-content: center;
         }
 
         /* --- หน้ารายละเอียดหนังสือสำหรับ ผอ. --- */
@@ -283,6 +318,35 @@
             gap: 9px;
             text-decoration: none;
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.22);
+        }
+
+        .btn-original-file {
+            background: #e0f2fe;
+            color: var(--primary) !important;
+            border: 1px solid #7dd3fc;
+            border-radius: 13px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-reconsider {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 2px solid #fdba74;
+            border-radius: 13px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-top: 10px;
         }
 
         .btn-add-note {
@@ -330,6 +394,7 @@
                 padding: 18px 15px 22px 15px;
                 border-radius: 18px;
             }
+            .pdf-preview-frame { height: 220px; }
             .section-title {
                 font-size: 0.98rem;
                 padding: 6px 12px;
@@ -351,7 +416,7 @@
                 font-size: 0.94rem;
                 border-radius: 13px;
             }
-            .btn-add-note {
+            .btn-add-note, .btn-original-file, .btn-reconsider {
                 padding: 10px 14px;
                 font-size: 0.88rem;
                 border-radius: 13px;
@@ -454,6 +519,17 @@
                 <div class="form-text text-danger mt-1" style="font-size: 0.78rem;">
                     <i class="fas fa-info-circle me-1"></i> รองรับไฟล์ขนาดไม่เกิน 50 MB
                 </div>
+
+                <!-- พรีวิวไฟล์ PDF ก่อนเสนอเซ็น -->
+                <div id="pdfPreviewBox" class="pdf-preview-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-primary"><i class="fas fa-eye me-1"></i>พรีวิวไฟล์ PDF ก่อนเสนอเซ็น</span>
+                        <a id="openPreviewNewTabBtn" href="#" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.76rem;">
+                            เปิดเต็มจอ
+                        </a>
+                    </div>
+                    <iframe id="pdfPreviewFrame" class="pdf-preview-frame" title="พรีวิวไฟล์ PDF"></iframe>
+                </div>
             </div>
 
             <div class="mb-3">
@@ -467,7 +543,7 @@
         </form>
     </div>
 
-    <!-- 2. หน้าประวัติและสถานะการเสนอเซ็น (ใช้ชื่อผู้ใช้งานจากระบบหลัก ไม่ต้องกรอกรหัสซ้ำ) -->
+    <!-- 2. หน้าประวัติและสถานะการเสนอเซ็น -->
     <div id="historySection">
         <div class="history-topbar">
             <div>
@@ -489,10 +565,10 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-4" style="width: 165px;">วันที่</th>
+                        <th class="ps-4" style="width: 155px;">วันที่</th>
                         <th>รายการหนังสือ</th>
-                        <th style="width: 240px; text-align: center;">สถานะ / หมายเหตุ ผอ.</th>
-                        <th class="pe-4" style="width: 150px; text-align: center;">การจัดการ</th>
+                        <th style="width: 220px; text-align: center;">สถานะ / หมายเหตุ ผอ.</th>
+                        <th class="pe-4" style="width: 230px; text-align: center;">การจัดการ</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody"></tbody>
@@ -537,6 +613,12 @@
                 <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ (เปิดไฟล์ PDF เพื่อลงนาม / แก้ไข)
                 </a>
+                <a id="originalFileBtn" href="#" target="_blank" class="btn-original-file" style="display: none;">
+                    <i class="fas fa-file-pdf"></i> เรียกไฟล์ต้นฉบับเพื่อแก้ไข / พิจารณาใหม่
+                </a>
+                <button type="button" id="reconsiderBtn" class="btn-reconsider" style="display: none;" onclick="reopenReviewStatus()">
+                    <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่ (เปลี่ยนสถานะเป็นรอพิจารณา)
+                </button>
                 <div class="form-text text-center mt-2" style="font-size: 0.78rem;">
                     กดปุ่มเพื่อเปิดไฟล์ PDF แล้วใช้ปากกาหรือเครื่องมือแก้ไขลงนามและบันทึกทับไฟล์เดิมได้เลย จากนั้นกลับมาที่หน้านี้
                 </div>
@@ -588,6 +670,7 @@
     let currentUserName = '';
     let currentDoc = null;
     let isDirectorMode = false;
+    let previewObjectUrl = '';
 
     function autoResizeTextarea(el) {
         el.style.height = 'auto';
@@ -667,6 +750,16 @@
 
     function getCurrentPageBaseUrl() {
         return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function clearPdfPreview() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = '';
+        }
+        document.getElementById('pdfPreviewFrame').src = '';
+        document.getElementById('openPreviewNewTabBtn').href = '#';
+        document.getElementById('pdfPreviewBox').style.display = 'none';
     }
 
     async function loadSystemData(docId = '') {
@@ -781,13 +874,15 @@
                 ? `<div class="director-note-box"><i class="fas fa-comment-dots me-1"></i>หมายเหตุ ผอ.: ${escapeHtml(noteText)}</div>`
                 : '';
 
-            const linkDesktop = item.file
-                ? `<a href="${escapeHtml(item.file)}" target="_blank" class="btn-open-desktop"><i class="fas fa-file-pdf"></i> เปิดดูเอกสาร</a>`
-                : '<span class="text-muted small">ไม่มีไฟล์</span>';
+            const dlUrl = item.downloadUrl || item.file || '#';
+            const encodedId = encodeURIComponent(item.fileId || '');
 
-            const linkMobile = item.file
-                ? `<a href="${escapeHtml(item.file)}" target="_blank" class="btn-open"><i class="fas fa-file-pdf"></i> เปิดดูเอกสาร</a>`
-                : '<button class="btn btn-light btn-sm w-100" disabled>ไม่มีไฟล์</button>';
+            const actionHtml = `
+                <div class="action-btn-group">
+                    <a href="${escapeHtml(dlUrl)}" target="_blank" class="btn-act-download"><i class="fas fa-download"></i> ดาวน์โหลด</a>
+                    <button type="button" class="btn-act-edit" onclick="editHistoryItem('${encodedId}')"><i class="fas fa-pen"></i> แก้ไข</button>
+                    <button type="button" class="btn-act-delete" onclick="deleteHistoryItem('${encodedId}')"><i class="fas fa-trash"></i> ลบ</button>
+                </div>`;
 
             tableBody.innerHTML += `
                 <tr>
@@ -797,20 +892,18 @@
                         <span class="status-badge ${sClass}">${statusText}</span>
                         ${noteHtml}
                     </td>
-                    <td class="pe-4 text-center">${linkDesktop}</td>
+                    <td class="pe-4 text-center">${actionHtml}</td>
                 </tr>`;
 
             mobileCards.innerHTML += `
                 <div class="mobile-item-card">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <span class="small text-muted">${escapeHtml(displayDate)}</span>
-                        <div class="text-end">
-                            <span class="status-badge ${sClass}">${statusText}</span>
-                        </div>
+                        <span class="status-badge ${sClass}">${statusText}</span>
                     </div>
                     <div class="fw-bold mb-2">${escapeHtml(item.title)}</div>
                     ${noteHtml}
-                    <div class="mt-3">${linkMobile}</div>
+                    <div class="mt-3">${actionHtml}</div>
                 </div>`;
         });
 
@@ -827,6 +920,112 @@
         currentPage = nextPage;
         displayHistoryData();
         window.scrollTo(0, 0);
+    }
+
+    async function editHistoryItem(encodedFileId) {
+        const fileId = decodeURIComponent(encodedFileId || '');
+        const item = allRecords.find(r => r.fileId === fileId);
+        if (!item) return;
+
+        const { value: formValues } = await Swal.fire({
+            title: 'แก้ไขข้อมูลการเสนอเซ็น',
+            html: `
+                <div class="text-start mb-2">
+                    <label class="form-label small fw-bold">วันที่เสนอเซ็น</label>
+                    <input id="swalEditDate" class="form-control" value="${escapeHtml(formatDateThai(item.date))}">
+                </div>
+                <div class="text-start mb-2">
+                    <label class="form-label small fw-bold">เรื่อง</label>
+                    <input id="swalEditTitle" class="form-control" value="${escapeHtml(item.title)}">
+                </div>
+                <div class="text-start">
+                    <label class="form-label small fw-bold">หมายเหตุผู้เสนอ</label>
+                    <input id="swalEditRemarks" class="form-control" value="${escapeHtml(item.remarks || '-')}">
+                </div>
+            `,
+            focusConfirm: false,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกการแก้ไข',
+            cancelButtonText: 'ยกเลิก',
+            preConfirm: () => {
+                return {
+                    date: document.getElementById('swalEditDate').value.trim(),
+                    title: document.getElementById('swalEditTitle').value.trim(),
+                    remarks: document.getElementById('swalEditRemarks').value.trim()
+                };
+            }
+        });
+
+        if (!formValues || !formValues.title) return;
+
+        loading.style.display = 'flex';
+        try {
+            const res = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'updateDocument',
+                    fileId: fileId,
+                    date: formValues.date,
+                    title: formValues.title,
+                    remarks: formValues.remarks
+                })
+            });
+            const result = await res.json();
+            loading.style.display = 'none';
+
+            if (result.status === 'success') {
+                await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลเรียบร้อยแล้วค่ะ' });
+                await openHistoryView();
+            } else {
+                throw new Error(result.message || 'แก้ไขไม่สำเร็จ');
+            }
+        } catch (err) {
+            loading.style.display = 'none';
+            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
+        }
+    }
+
+    async function deleteHistoryItem(encodedFileId) {
+        const fileId = decodeURIComponent(encodedFileId || '');
+        const item = allRecords.find(r => r.fileId === fileId);
+        if (!item) return;
+
+        const confirmDel = await Swal.fire({
+            icon: 'warning',
+            title: 'ยืนยันการลบรายการ?',
+            text: `ต้องการลบเรื่อง "${item.title}" ใช่หรือไม่คะ`,
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันลบ',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#dc2626'
+        });
+
+        if (!confirmDel.isConfirmed) return;
+
+        loading.style.display = 'flex';
+        try {
+            const res = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'deleteDocument',
+                    fileId: fileId
+                })
+            });
+            const result = await res.json();
+            loading.style.display = 'none';
+
+            if (result.status === 'success') {
+                await Swal.fire({ icon: 'success', title: 'ลบรายการแล้ว', text: 'ลบข้อมูลเรียบร้อยแล้วค่ะ' });
+                await openHistoryView();
+            } else {
+                throw new Error(result.message || 'ลบไม่สำเร็จ');
+            }
+        } catch (err) {
+            loading.style.display = 'none';
+            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
+        }
     }
 
     function renderDirectorNoteDisplay(noteText) {
@@ -849,6 +1048,8 @@
         if (!doc) {
             document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
             document.getElementById('retirePdfBtn').style.display = 'none';
+            document.getElementById('originalFileBtn').style.display = 'none';
+            document.getElementById('reconsiderBtn').style.display = 'none';
             document.getElementById('completeReviewBtn').disabled = true;
             return;
         }
@@ -867,12 +1068,20 @@
         renderDirectorNoteDisplay(doc.directorNote);
 
         const retireBtn = document.getElementById('retirePdfBtn');
+        const origBtn = document.getElementById('originalFileBtn');
+        const reconsiderBtn = document.getElementById('reconsiderBtn');
+
         if (doc.file) {
             retireBtn.href = doc.file;
             retireBtn.style.display = 'inline-flex';
+            origBtn.href = doc.file;
+            origBtn.style.display = 'inline-flex';
         } else {
             retireBtn.style.display = 'none';
+            origBtn.style.display = 'none';
         }
+
+        reconsiderBtn.style.display = isReviewed ? 'block' : 'none';
 
         if (doc.directorNote) {
             document.getElementById('directorNoteBox').style.display = 'block';
@@ -887,6 +1096,38 @@
         box.style.display = isHidden ? 'block' : 'none';
         if (isHidden) {
             document.getElementById('directorNoteInput').focus();
+        }
+    }
+
+    async function reopenReviewStatus() {
+        if (!currentDoc || !currentDoc.fileId) return;
+        loading.style.display = 'flex';
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'reopenReview',
+                    fileId: currentDoc.fileId
+                })
+            });
+            const result = await response.json();
+            loading.style.display = 'none';
+
+            if (result.status === 'success') {
+                currentDoc.status = 'รอพิจารณา';
+                showDocDetailView(currentDoc);
+                Swal.fire({
+                    icon: 'info',
+                    title: 'เปิดพิจารณาใหม่แล้ว',
+                    text: 'สามารถเปิดไฟล์เพื่อแก้ไขและกดเสร็จสิ้นใหม่อีกครั้งได้เลยค่ะ'
+                });
+            } else {
+                throw new Error(result.message || 'เปลี่ยนสถานะไม่สำเร็จ');
+            }
+        } catch (err) {
+            loading.style.display = 'none';
+            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
         }
     }
 
@@ -935,7 +1176,7 @@
         }
     }
 
-    // ส่งฟอร์มเสนอเซ็นหนังสือใหม่
+    // ส่งฟอร์มเสนอเซ็นหนังสือใหม่ (พรีวิวและยืนยันก่อนส่งจริง)
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const file = document.getElementById('fileInput').files[0];
@@ -950,6 +1191,31 @@
             return;
         }
 
+        const formattedDate = formatDateThai(document.getElementById('docDate').value);
+        const bookTitleVal = document.getElementById('bookTitle').value.trim();
+        const senderNameVal = document.getElementById('senderName').value;
+        const remarksVal = document.getElementById('remarks').value.trim() || "-";
+        const tempUrl = previewObjectUrl || URL.createObjectURL(file);
+
+        const confirmRes = await Swal.fire({
+            title: 'ยืนยันการเสนอเซ็นหนังสือ',
+            html: `
+                <div class="text-start small mb-2">
+                    <div><strong>วันที่:</strong> ${escapeHtml(formattedDate)}</div>
+                    <div><strong>เรื่อง:</strong> ${escapeHtml(bookTitleVal)}</div>
+                    <div><strong>ผู้เสนอเซ็น:</strong> ${escapeHtml(senderNameVal)}</div>
+                    <div><strong>หมายเหตุ:</strong> ${escapeHtml(remarksVal)}</div>
+                    <div><strong>ไฟล์แนบ:</strong> ${escapeHtml(file.name)}</div>
+                </div>
+                <iframe src="${tempUrl}" style="width:100%;height:200px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันส่งเสนอเซ็น',
+            cancelButtonText: 'กลับไปตรวจสอบ'
+        });
+
+        if (!confirmRes.isConfirmed) return;
+
         loading.style.display = 'flex';
 
         const reader = new FileReader();
@@ -957,10 +1223,10 @@
         reader.onload = async function() {
             const payload = {
                 action: 'createDocument',
-                date: formatDateThai(document.getElementById('docDate').value),
-                title: document.getElementById('bookTitle').value,
-                name: document.getElementById('senderName').value,
-                remarks: document.getElementById('remarks').value || "-",
+                date: formattedDate,
+                title: bookTitleVal,
+                name: senderNameVal,
+                remarks: remarksVal,
                 detailBaseUrl: getCurrentPageBaseUrl(),
                 fileData: reader.result.split(',')[1],
                 fileName: file.name,
@@ -978,6 +1244,7 @@
                     loading.style.display = 'none';
                     form.reset();
                     setDefaultDate2570();
+                    clearPdfPreview();
                     if (currentUserName) {
                         document.getElementById('senderName').value = currentUserName;
                     }
@@ -1032,13 +1299,23 @@
 
             if (parseFloat(sizeInMB) > 50) {
                 fileSizeValue.classList.replace('text-primary', 'text-danger');
+                clearPdfPreview();
                 Swal.fire('ไฟล์มีขนาดใหญ่เกินไป', 'ไฟล์ของคุณมีขนาด ' + sizeInMB + ' MB ซึ่งเกินขีดจำกัด 50 MB ค่ะ', 'error');
             } else {
                 fileSizeValue.classList.remove('text-danger');
                 fileSizeValue.classList.add('text-primary');
+
+                if (previewObjectUrl) {
+                    URL.revokeObjectURL(previewObjectUrl);
+                }
+                previewObjectUrl = URL.createObjectURL(file);
+                document.getElementById('pdfPreviewFrame').src = previewObjectUrl;
+                document.getElementById('openPreviewNewTabBtn').href = previewObjectUrl;
+                document.getElementById('pdfPreviewBox').style.display = 'block';
             }
         } else {
             fileSizeInfo.style.display = 'none';
+            clearPdfPreview();
         }
     });
 
