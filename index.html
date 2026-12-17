@@ -682,9 +682,9 @@
                 <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
                 </a>
-                <a id="originalFileBtn" href="#" target="_blank" class="btn-original-file" style="display: none;">
+                <button type="button" id="originalFileBtn" class="btn-original-file" style="display: none;" onclick="restoreOriginalFileForReview()">
                     <i class="fas fa-file-pdf"></i> เรียกไฟล์ต้นฉบับเพื่อแก้ไข / พิจารณาใหม่
-                </a>
+                </button>
                 <button type="button" id="reconsiderBtn" class="btn-reconsider" style="display: none;" onclick="reopenReviewStatus()">
                     <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
                 </button>
@@ -1176,13 +1176,11 @@
         if (doc.file) {
             retireBtn.href = doc.file;
             retireBtn.style.display = 'inline-flex';
-            origBtn.href = doc.file;
-            origBtn.style.display = 'inline-flex';
         } else {
             retireBtn.style.display = 'none';
-            origBtn.style.display = 'none';
         }
 
+        origBtn.style.display = (doc.origFileId || doc.file) ? 'inline-flex' : 'none';
         reconsiderBtn.style.display = isReviewed ? 'block' : 'none';
 
         if (doc.directorNote) {
@@ -1198,6 +1196,53 @@
         box.style.display = isHidden ? 'block' : 'none';
         if (isHidden) {
             document.getElementById('directorNoteInput').focus();
+        }
+    }
+
+    async function restoreOriginalFileForReview() {
+        if (!currentDoc || !currentDoc.fileId) return;
+
+        const confirmRes = await Swal.fire({
+            icon: 'question',
+            title: 'เรียกไฟล์ต้นฉบับเพื่อพิจารณาใหม่?',
+            text: 'ระบบจะดึงไฟล์ต้นฉบับกลับมาเป็นไฟล์ปัจจุบันและเปลี่ยนสถานะเป็น "รอพิจารณา" ค่ะ',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันเรียกไฟล์ต้นฉบับ',
+            cancelButtonText: 'ยกเลิก'
+        });
+
+        if (!confirmRes.isConfirmed) return;
+
+        loading.style.display = 'flex';
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'restoreOriginalFile',
+                    fileId: currentDoc.fileId
+                })
+            });
+            const result = await response.json();
+            loading.style.display = 'none';
+
+            if (result.status === 'success') {
+                currentDoc.fileId = result.fileId;
+                currentDoc.file = result.fileUrl;
+                currentDoc.status = 'รอพิจารณา';
+                showDocDetailView(currentDoc);
+
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'เรียกไฟล์ต้นฉบับเรียบร้อยแล้ว',
+                    text: 'กดปุ่ม "เกษียณหนังสือ" เพื่อเปิดไฟล์ต้นฉบับและลงนาม/แก้ไขใหม่ได้เลยค่ะ'
+                });
+            } else {
+                throw new Error(result.message || 'เรียกไฟล์ต้นฉบับไม่สำเร็จ');
+            }
+        } catch (err) {
+            loading.style.display = 'none';
+            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
         }
     }
 
