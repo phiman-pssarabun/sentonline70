@@ -218,15 +218,34 @@
         .history-topbar {
             background: #ffffff;
             border-radius: 20px;
-            padding: 16px 20px;
+            padding: 14px 18px;
             margin-bottom: 16px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.05);
-            border-left: 6px solid var(--primary);
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            gap: 10px;
+        }
+
+        .btn-back-create-app {
+            background: var(--main-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(26, 82, 118, 0.24);
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-create-app:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.34);
+            filter: brightness(1.06);
         }
 
         .status-badge {
@@ -255,52 +274,58 @@
 
         .action-btn-group {
             display: inline-flex;
-            flex-wrap: wrap;
-            gap: 6px;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 7px;
             justify-content: center;
+        }
+
+        .desktop-table .action-btn-group {
+            gap: 8px;
         }
 
         .btn-act-download {
             background: var(--main-gradient);
             color: #ffffff !important;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.78rem;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             font-weight: 600;
             white-space: nowrap;
             border: none;
+            box-shadow: 0 3px 8px rgba(26, 82, 118, 0.16);
         }
 
         .btn-act-edit {
             background: #fef3c7;
             color: #92400e;
             border: 1px solid #fcd34d;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.78rem;
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.8rem;
             font-weight: 600;
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .btn-act-delete {
             background: #fee2e2;
             color: #b91c1c;
             border: 1px solid #fca5a5;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.78rem;
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.8rem;
             font-weight: 600;
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .mobile-item-card {
@@ -485,11 +510,13 @@
                 border-radius: 13px;
             }
             .history-topbar {
-                padding: 13px 15px;
+                padding: 12px 14px;
                 border-radius: 16px;
             }
-            .history-topbar .fs-5 {
-                font-size: 1.02rem !important;
+            .btn-back-create-app {
+                padding: 9px 15px;
+                font-size: 0.84rem;
+                border-radius: 12px;
             }
             .mobile-item-card {
                 padding: 13px 14px;
@@ -615,12 +642,8 @@
     <!-- 2. หน้าประวัติและสถานะการเสนอเซ็น -->
     <div id="historySection">
         <div class="history-topbar">
-            <div>
-                <div class="small text-muted" style="font-size: 0.76rem;">ผู้ใช้งานระบบ</div>
-                <div id="historyUserTitle" class="fw-bold text-primary fs-5">ผู้ใช้งาน</div>
-            </div>
-            <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.85rem;" onclick="openCreateView()">
-                <i class="fas fa-arrow-left me-1"></i> กลับหน้าเสนอเซ็น
+            <button type="button" class="btn-back-create-app" onclick="openCreateView()">
+                <i class="fas fa-arrow-left"></i> กลับหน้าเสนอเซ็น
             </button>
         </div>
 
@@ -637,7 +660,7 @@
                         <th class="ps-4" style="width: 155px;">วันที่</th>
                         <th>รายการหนังสือ</th>
                         <th style="width: 220px; text-align: center;">สถานะ / หมายเหตุ ผอ.</th>
-                        <th class="pe-4" style="width: 230px; text-align: center;">การจัดการ</th>
+                        <th class="pe-4" style="width: 265px; text-align: center;">การจัดการ</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody"></tbody>
@@ -921,16 +944,8 @@
         document.getElementById('historySection').style.display = 'block';
         window.scrollTo(0, 0);
 
-        const titleEl = document.getElementById('historyUserTitle');
         const noticeEl = document.getElementById('noUserNotice');
-
-        if (currentUserName) {
-            titleEl.textContent = currentUserName;
-            noticeEl.style.display = 'none';
-        } else {
-            titleEl.textContent = 'ผู้ใช้งานทั่วไป';
-            noticeEl.style.display = 'block';
-        }
+        noticeEl.style.display = currentUserName ? 'none' : 'block';
 
         loading.style.display = 'flex';
         await loadSystemData();
