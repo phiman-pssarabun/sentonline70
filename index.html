@@ -6,7 +6,7 @@
     <title>ระบบเสนอเซ็นหนังสือ ประจำปี 2570 - PS-Sarabun</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -24,27 +24,28 @@
             background-color: var(--bg);
             color: #334155;
             margin: 0;
-            padding-bottom: 50px;
+            padding-bottom: 40px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            font-size: 0.96rem;
         }
 
         .app-header {
             background: #ffffff;
             text-align: center;
             border-bottom: 3px solid var(--primary);
-            padding: 10px 10px 8px 10px;
+            padding: 12px 12px 10px 12px;
             flex-shrink: 0;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
         }
 
-        .school-logo { height: 40px; }
-        .app-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin: 2px 0 0 0; }
+        .school-logo { height: 42px; }
+        .app-title { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin: 3px 0 0 0; }
         .app-subtitle {
             color: #64748b;
             margin-bottom: 4px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
         }
 
@@ -62,9 +63,10 @@
         }
 
         @media (min-width: 768px) {
+            body { font-size: 1rem; }
             .school-logo { height: 50px; }
-            .app-title { font-size: 1.6rem; }
-            .app-subtitle { font-size: 1.05rem; font-weight: 500; }
+            .app-title { font-size: 1.65rem; }
+            .app-subtitle { font-size: 1.02rem; font-weight: 500; }
         }
 
         .main-container {
@@ -72,16 +74,16 @@
             width: 100%;
             max-width: 1050px;
             margin: 0 auto;
-            padding: 0 10px;
+            padding: 0 12px;
         }
 
         .form-card {
             max-width: 750px;
-            margin: 24px auto;
+            margin: 20px auto;
             background: var(--white);
-            padding: 28px 32px 32px 32px;
-            border-radius: 25px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            padding: 26px 30px 30px 30px;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.07);
         }
 
         .top-action-bar {
@@ -96,14 +98,14 @@
             color: var(--primary);
             border: 2px solid var(--primary);
             border-radius: 999px;
-            padding: 7px 16px;
-            font-size: 0.85rem;
+            padding: 7px 15px;
+            font-size: 0.84rem;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
             gap: 7px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(26, 82, 118, 0.1);
+            box-shadow: 0 4px 12px rgba(26, 82, 118, 0.08);
         }
 
         .btn-top-history:hover {
@@ -115,20 +117,21 @@
         .section-title {
             font-weight: 700;
             color: var(--primary);
-            border-left: 6px solid var(--primary);
-            padding: 8px 15px;
-            margin: 12px 0 20px 0;
-            font-size: 1.15rem;
+            border-left: 5px solid var(--primary);
+            padding: 7px 14px;
+            margin: 10px 0 18px 0;
+            font-size: 1.08rem;
             background: #f1f5f9;
             border-radius: 0 10px 10px 0;
         }
 
-        .form-label { font-weight: 600; color: #475569; margin-bottom: 8px; }
+        .form-label { font-weight: 600; color: #475569; margin-bottom: 6px; font-size: 0.92rem; }
 
         .form-control, .form-select {
             border-radius: 12px;
-            padding: 12px 15px;
+            padding: 11px 14px;
             border: 1px solid #cbd5e1;
+            font-size: 0.95rem;
             transition: all 0.2s;
         }
 
@@ -141,12 +144,12 @@
             background: var(--main-gradient);
             color: white;
             border: none;
-            padding: 16px;
+            padding: 15px;
             border-radius: 15px;
             width: 100%;
             font-weight: 700;
-            font-size: 1.1rem;
-            margin-top: 24px;
+            font-size: 1.05rem;
+            margin-top: 20px;
             transition: all 0.3s ease;
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.25);
         }
@@ -160,25 +163,25 @@
         /* --- ส่วนประวัติและสถานะ --- */
         #historySection {
             display: none;
-            margin: 24px auto;
+            margin: 20px auto;
         }
 
         .history-topbar {
             background: #ffffff;
             border-radius: 20px;
-            padding: 18px 22px;
-            margin-bottom: 20px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.05);
-            border-left: 7px solid var(--primary);
+            border-left: 6px solid var(--primary);
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .status-badge {
-            padding: 6px 14px;
+            padding: 5px 12px;
             border-radius: 10px;
             font-size: 0.78rem;
             font-weight: 700;
@@ -190,14 +193,15 @@
 
         .director-note-box {
             margin-top: 6px;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
             background: #fef9c3;
             border-left: 3px solid #eab308;
             color: #713f12;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 500;
             text-align: left;
+            line-height: 1.45;
         }
 
         .btn-open-desktop {
@@ -205,7 +209,7 @@
             color: white !important;
             padding: 6px 12px;
             border-radius: 8px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -216,23 +220,23 @@
 
         .mobile-item-card {
             background: white;
-            border-radius: 20px;
-            padding: 18px;
-            margin-bottom: 15px;
-            border: 1px solid #f1f5f9;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border-radius: 18px;
+            padding: 15px 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
         }
 
         .btn-open {
             background: var(--main-gradient);
             color: white !important;
-            padding: 10px 20px;
+            padding: 9px 16px;
             border-radius: 12px;
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             font-weight: 600;
             width: 100%;
             justify-content: center;
@@ -242,14 +246,14 @@
         #docDetailSection {
             display: none;
             max-width: 780px;
-            margin: 24px auto;
+            margin: 20px auto;
         }
 
         .detail-card {
             background: #ffffff;
-            border-radius: 24px;
-            padding: 28px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border-radius: 22px;
+            padding: 24px 26px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.07);
             border-top: 6px solid var(--primary);
         }
 
@@ -258,27 +262,27 @@
             border-bottom: 1px dashed #e2e8f0;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
         .detail-row:last-child { border-bottom: none; }
-        .detail-label { font-size: 0.85rem; color: #64748b; font-weight: 600; }
-        .detail-val { font-size: 1rem; color: #0f172a; font-weight: 600; }
+        .detail-label { font-size: 0.82rem; color: #64748b; font-weight: 600; }
+        .detail-val { font-size: 0.98rem; color: #0f172a; font-weight: 600; line-height: 1.5; }
 
         .btn-retire-pdf {
             background: var(--main-gradient);
             color: #ffffff !important;
             border: none;
             border-radius: 14px;
-            padding: 14px 20px;
+            padding: 13px 18px;
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 0.98rem;
             width: 100%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 9px;
             text-decoration: none;
-            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.25);
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.22);
         }
 
         .btn-add-note {
@@ -286,7 +290,8 @@
             color: var(--primary);
             border: 2px solid #cbd5e1;
             border-radius: 14px;
-            padding: 12px 18px;
+            padding: 11px 16px;
+            font-size: 0.94rem;
             font-weight: 700;
             width: 100%;
             margin-top: 12px;
@@ -297,12 +302,12 @@
             color: #ffffff;
             border: none;
             border-radius: 14px;
-            padding: 14px 20px;
+            padding: 13px 18px;
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1rem;
             width: 100%;
             margin-top: 12px;
-            box-shadow: 0 8px 20px rgba(21, 128, 61, 0.25);
+            box-shadow: 0 8px 20px rgba(21, 128, 61, 0.22);
         }
 
         #loadingOverlay {
@@ -315,32 +320,78 @@
             justify-content: center;
             align-items: center;
             text-align: center;
+            padding: 16px;
         }
 
         @media (max-width: 768px) {
+            .main-container { padding: 0 10px; }
             .form-card, .detail-card {
-                margin: 12px 4px;
-                padding: 20px 16px;
+                margin: 12px 0;
+                padding: 18px 15px 22px 15px;
                 border-radius: 18px;
+            }
+            .section-title {
+                font-size: 0.98rem;
+                padding: 6px 12px;
+                margin-bottom: 14px;
+            }
+            .form-label { font-size: 0.86rem; margin-bottom: 5px; }
+            .form-control, .form-select {
+                padding: 9px 12px;
+                font-size: 0.9rem;
+                border-radius: 11px;
             }
             .btn-top-history {
                 padding: 6px 12px;
-                font-size: 0.78rem;
+                font-size: 0.76rem;
+                gap: 5px;
             }
-            .app-title { font-size: 1.35rem; }
+            .btn-submit, .btn-retire-pdf, .btn-complete-review {
+                padding: 12px 14px;
+                font-size: 0.94rem;
+                border-radius: 13px;
+            }
+            .btn-add-note {
+                padding: 10px 14px;
+                font-size: 0.88rem;
+                border-radius: 13px;
+            }
+            .history-topbar {
+                padding: 13px 15px;
+                border-radius: 16px;
+            }
+            .history-topbar .fs-5 {
+                font-size: 1.02rem !important;
+            }
+            .mobile-item-card {
+                padding: 13px 14px;
+                border-radius: 16px;
+            }
+            .mobile-item-card .fw-bold {
+                font-size: 0.92rem;
+                line-height: 1.45;
+            }
+            .detail-card h4 {
+                font-size: 1.05rem;
+            }
+            .detail-val {
+                font-size: 0.9rem;
+            }
+            .app-title { font-size: 1.25rem; }
+            .app-subtitle { font-size: 0.76rem; }
         }
 
         textarea.form-control {
             resize: none;
             overflow: hidden;
-            min-height: 45px;
-            line-height: 1.6;
+            min-height: 42px;
+            line-height: 1.55;
         }
 
         .site-footer {
-            padding: 32px 0 16px;
+            padding: 24px 10px 12px;
             text-align: center;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: #94a3b8;
         }
     </style>
@@ -361,7 +412,7 @@
 
 <div class="main-container">
     <!-- 1. หน้าเสนอเซ็นหนังสือ -->
-    <div id="createSection" class="form-card">
+    <div id="createSection" class="form-card" style="display: none;">
         <div class="top-action-bar">
             <button type="button" class="btn-top-history" onclick="openHistoryView()">
                 <i class="fas fa-clock-rotate-left"></i> ประวัติเสนอเซ็น / ตรวจสอบสถานะ
@@ -371,7 +422,7 @@
         <form id="signForm">
             <div class="section-title"><i class="fas fa-file-signature me-2"></i>รายละเอียดการเสนอเซ็น (ปี 2570)</div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">วันที่</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-primary"><i class="fas fa-calendar-day"></i></span>
@@ -379,12 +430,12 @@
                 </div>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">เรื่อง</label>
                 <textarea id="bookTitle" class="form-control" rows="2" required></textarea>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">ชื่อผู้เสนอเซ็น</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-primary"><i class="fas fa-user-tie"></i></span>
@@ -394,18 +445,18 @@
                 </div>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">แนบไฟล์เสนอเซ็น (เฉพาะไฟล์ PDF)</label>
                 <input type="file" id="fileInput" class="form-control" accept=".pdf" required>
-                <div id="fileSizeInfo" class="mt-2" style="display: none; font-size: 0.9rem;">
+                <div id="fileSizeInfo" class="mt-2" style="display: none; font-size: 0.86rem;">
                     <i class="fas fa-file-alt me-1 text-primary"></i> ขนาดไฟล์: <span id="fileSizeValue" class="fw-bold"></span>
                 </div>
-                <div class="form-text text-danger mt-2">
+                <div class="form-text text-danger mt-1" style="font-size: 0.78rem;">
                     <i class="fas fa-info-circle me-1"></i> รองรับไฟล์ขนาดไม่เกิน 50 MB
                 </div>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label">หมายเหตุ (ถ้ามี)</label>
                 <textarea id="remarks" class="form-control" rows="2"></textarea>
             </div>
@@ -420,15 +471,15 @@
     <div id="historySection">
         <div class="history-topbar">
             <div>
-                <div class="small text-muted">ผู้ใช้งานระบบ</div>
+                <div class="small text-muted" style="font-size: 0.76rem;">ผู้ใช้งานระบบ</div>
                 <div id="historyUserTitle" class="fw-bold text-primary fs-5">ผู้ใช้งาน</div>
             </div>
-            <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" onclick="openCreateView()">
+            <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.85rem;" onclick="openCreateView()">
                 <i class="fas fa-arrow-left me-1"></i> กลับหน้าเสนอเซ็น
             </button>
         </div>
 
-        <div id="noUserNotice" class="alert alert-warning rounded-4 text-center" style="display: none;">
+        <div id="noUserNotice" class="alert alert-warning rounded-4 text-center" style="display: none; font-size: 0.85rem;">
             <i class="fas fa-user-circle me-1"></i> กำลังแสดงรายการหนังสือที่เสนอเซ็นทั้งหมด (หากเข้าสู่ระบบจากหน้าหลัก ระบบจะแสดงชื่อของคุณอัตโนมัติ)
         </div>
 
@@ -458,7 +509,7 @@
     <!-- 3. หน้ารายละเอียดหนังสือสำหรับ ผอ. (เปิดเมื่อกดลิงก์จาก LINE) -->
     <div id="docDetailSection">
         <div class="detail-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h4 class="fw-bold text-primary m-0"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
                 <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
             </div>
@@ -480,11 +531,13 @@
                 <span id="detailRemarks" class="detail-val">-</span>
             </div>
 
-            <div class="mt-4">
+            <div id="detailDirectorNoteDisplay" class="director-note-box mt-2" style="display: none;"></div>
+
+            <div class="mt-3">
                 <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ (เปิดไฟล์ PDF เพื่อลงนาม / แก้ไข)
                 </a>
-                <div class="form-text text-center mt-2">
+                <div class="form-text text-center mt-2" style="font-size: 0.78rem;">
                     กดปุ่มเพื่อเปิดไฟล์ PDF แล้วใช้ปากกาหรือเครื่องมือแก้ไขลงนามและบันทึกทับไฟล์เดิมได้เลย จากนั้นกลับมาที่หน้านี้
                 </div>
             </div>
@@ -510,9 +563,9 @@
 </div>
 
 <div id="loadingOverlay">
-    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
-    <h5 class="mt-4 fw-bold text-primary">กำลังประมวลผล...</h5>
-    <p class="text-muted">กรุณารอสักครู่...</p>
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+    <h5 class="mt-3 fw-bold text-primary" style="font-size: 1rem;">กำลังประมวลผล...</h5>
+    <p class="text-muted small mb-0">กรุณารอสักครู่...</p>
 </div>
 
 <script>
@@ -534,6 +587,7 @@
     const rowsPerPage = 10;
     let currentUserName = '';
     let currentDoc = null;
+    let isDirectorMode = false;
 
     function autoResizeTextarea(el) {
         el.style.height = 'auto';
@@ -547,6 +601,10 @@
     });
 
     function initUserBadge() {
+        if (isDirectorMode) {
+            document.getElementById('userBadge').style.display = 'none';
+            return;
+        }
         const name = (localStorage.getItem(STORAGE_NAME) || '').trim();
         const role = localStorage.getItem(STORAGE_ROLE) || 'user';
         const badge = document.getElementById('userBadge');
@@ -570,23 +628,32 @@
         document.getElementById('docDate').value = `${yyyy}-${mm}-${dd}`;
     }
 
+    function normalizeBuddhistYear(yearNum) {
+        let y = parseInt(yearNum, 10);
+        if (isNaN(y)) return CERT_YEAR;
+        if (y < 2400) {
+            y += 543;
+        } else if (y > 2600) {
+            y -= 543;
+        }
+        return y;
+    }
+
     function formatDateThai(dateStr) {
         if (!dateStr) return '';
         const str = String(dateStr).trim();
         const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (isoMatch) {
-            let yearNum = parseInt(isoMatch[1], 10);
+            const yearBE = normalizeBuddhistYear(isoMatch[1]);
             const monthIdx = parseInt(isoMatch[2], 10) - 1;
             const dayNum = parseInt(isoMatch[3], 10);
-            if (yearNum < 2400) yearNum += 543;
             const mName = THAI_MONTHS[monthIdx] || isoMatch[2];
-            return `${dayNum} ${mName} ${yearNum}`;
+            return `${dayNum} ${mName} ${yearBE}`;
         }
 
         const d = new Date(str);
         if (!isNaN(d.getTime())) {
-            let yearBE = d.getFullYear();
-            if (yearBE < 2400) yearBE += 543;
+            const yearBE = normalizeBuddhistYear(d.getFullYear());
             return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${yearBE}`;
         }
         return str;
@@ -633,6 +700,9 @@
             }
         } catch (error) {
             console.error("Error loading data:", error);
+            if (docId) {
+                showDocDetailView(null);
+            }
         }
     }
 
@@ -643,12 +713,14 @@
     }
 
     function openCreateView() {
+        if (isDirectorMode) return;
         hideAllSections();
         document.getElementById('createSection').style.display = 'block';
         window.scrollTo(0, 0);
     }
 
     async function openHistoryView() {
+        if (isDirectorMode) return;
         initUserBadge();
         hideAllSections();
         document.getElementById('historySection').style.display = 'block';
@@ -757,9 +829,22 @@
         window.scrollTo(0, 0);
     }
 
+    function renderDirectorNoteDisplay(noteText) {
+        const displayEl = document.getElementById('detailDirectorNoteDisplay');
+        const cleanNote = String(noteText || '').trim();
+        if (cleanNote) {
+            displayEl.innerHTML = `<i class="fas fa-comment-dots me-1"></i><strong>หมายเหตุจาก ผอ.:</strong> ${escapeHtml(cleanNote)}`;
+            displayEl.style.display = 'block';
+        } else {
+            displayEl.textContent = '';
+            displayEl.style.display = 'none';
+        }
+    }
+
     function showDocDetailView(doc) {
         hideAllSections();
         document.getElementById('docDetailSection').style.display = 'block';
+        window.scrollTo(0, 0);
 
         if (!doc) {
             document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
@@ -768,6 +853,7 @@
             return;
         }
 
+        document.getElementById('completeReviewBtn').disabled = false;
         const isReviewed = doc.status === "พิจารณาแล้ว";
         const badge = document.getElementById('detailStatusBadge');
         badge.className = `status-badge ${isReviewed ? 'status-success' : 'status-pending'}`;
@@ -777,6 +863,8 @@
         document.getElementById('detailTitle').textContent = doc.title || '-';
         document.getElementById('detailSender').textContent = doc.name || '-';
         document.getElementById('detailRemarks').textContent = doc.remarks || '-';
+
+        renderDirectorNoteDisplay(doc.directorNote);
 
         const retireBtn = document.getElementById('retirePdfBtn');
         if (doc.file) {
@@ -824,14 +912,15 @@
             if (result.status === 'success') {
                 currentDoc.status = 'พิจารณาแล้ว';
                 currentDoc.directorNote = noteValue;
-                const badge = document.getElementById('detailStatusBadge');
-                badge.className = 'status-badge status-success';
-                badge.textContent = 'พิจารณาแล้ว';
+                showDocDetailView(currentDoc);
 
                 Swal.fire({
                     icon: 'success',
                     title: 'บันทึกเสร็จสิ้น',
-                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้วค่ะ'
+                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้ว สามารถปิดหน้าจอได้เลยค่ะ',
+                    confirmButtonText: 'ตกลง'
+                }).then(() => {
+                    showDocDetailView(currentDoc);
                 });
             } else {
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
@@ -954,12 +1043,20 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-        initUserBadge();
-        setDefaultDate2570();
         const urlParams = new URLSearchParams(window.location.search);
         const docId = urlParams.get('docId');
+        isDirectorMode = Boolean(docId);
+
+        initUserBadge();
+        setDefaultDate2570();
+
         if (docId) {
-            loadSystemData(docId);
+            hideAllSections();
+            document.getElementById('docDetailSection').style.display = 'block';
+            loading.style.display = 'flex';
+            loadSystemData(docId).finally(() => {
+                loading.style.display = 'none';
+            });
         } else {
             openCreateView();
             loadSystemData();
