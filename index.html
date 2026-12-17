@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <style>
         :root {
@@ -90,29 +91,29 @@
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .btn-top-history {
-            background: #ffffff;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            border-radius: 999px;
-            padding: 7px 15px;
+            background: var(--main-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 9px 16px;
             font-size: 0.84rem;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             white-space: nowrap;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(26, 82, 118, 0.08);
+            box-shadow: 0 6px 16px rgba(26, 82, 118, 0.22);
         }
 
         .btn-top-history:hover {
-            background: var(--main-gradient);
-            color: #ffffff;
             transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.32);
+            filter: brightness(1.06);
         }
 
         .section-title {
@@ -144,19 +145,48 @@
         .pdf-preview-box {
             margin-top: 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 14px;
+            border-radius: 16px;
             background: #f8fafc;
             padding: 12px;
             display: none;
         }
 
-        .pdf-preview-frame {
+        .pdf-canvas-wrap {
             width: 100%;
-            height: 300px;
+            max-height: 340px;
+            overflow-y: auto;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #ffffff;
+            border-radius: 12px;
+            background: #e2e8f0;
+            padding: 10px;
+            text-align: center;
         }
+
+        .pdf-canvas-wrap canvas {
+            max-width: 100%;
+            height: auto !important;
+            border-radius: 6px;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 8px;
+        }
+
+        .confirm-summary-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 0.86rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .confirm-summary-item {
+            padding: 3px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .confirm-summary-item:last-child { border-bottom: none; }
 
         .btn-submit {
             background: var(--main-gradient);
@@ -420,7 +450,7 @@
                 padding: 18px 14px 20px 14px;
                 border-radius: 18px;
             }
-            .pdf-preview-frame { height: 220px; }
+            .pdf-canvas-wrap { max-height: 240px; }
             .section-title {
                 font-size: 0.95rem;
                 padding: 6px 12px;
@@ -433,9 +463,10 @@
                 border-radius: 11px;
             }
             .btn-top-history {
-                padding: 6px 11px;
-                font-size: 0.74rem;
-                gap: 5px;
+                padding: 8px 13px;
+                font-size: 0.78rem;
+                gap: 6px;
+                border-radius: 12px;
             }
             .btn-submit, .btn-complete-review {
                 padding: 12px 12px;
@@ -564,7 +595,9 @@
                             เปิดเต็มจอ
                         </a>
                     </div>
-                    <iframe id="pdfPreviewFrame" class="pdf-preview-frame" title="พรีวิวไฟล์ PDF"></iframe>
+                    <div id="pdfPreviewCanvasWrap" class="pdf-canvas-wrap">
+                        <div class="text-muted small py-2">กำลังเรนเดอร์ภาพตัวอย่าง...</div>
+                    </div>
                 </div>
             </div>
 
@@ -684,6 +717,10 @@
 </div>
 
 <script>
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwLGjSdV5SUwLopEa4Y9r7KCGefePtUVIvs66NBEPZm0WUfMUdmAWZFfNJUq1_DbOhpEg/exec';
     const STORAGE_NAME = 'ps_sarabun_user_name';
     const STORAGE_ROLE = 'ps_sarabun_user_role';
@@ -704,6 +741,7 @@
     let currentDoc = null;
     let isDirectorMode = false;
     let previewObjectUrl = '';
+    let currentPdfArrayBuffer = null;
 
     function autoResizeTextarea(el) {
         el.style.height = 'auto';
@@ -785,12 +823,43 @@
         return `${window.location.origin}${window.location.pathname}`;
     }
 
+    async function renderPdfToContainer(arrayBuffer, containerEl, maxPages = 3) {
+        containerEl.innerHTML = '';
+        if (!arrayBuffer || !window.pdfjsLib) {
+            containerEl.innerHTML = '<div class="text-muted small py-3">ไม่สามารถแสดงตัวอย่าง PDF ในเบราว์เซอร์นี้ได้</div>';
+            return;
+        }
+        try {
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+            const pagesToRender = Math.min(pdf.numPages, maxPages);
+            for (let pageNum = 1; pageNum <= pagesToRender; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.15 });
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                containerEl.appendChild(canvas);
+            }
+            if (pdf.numPages > maxPages) {
+                const note = document.createElement('div');
+                note.className = 'small text-muted mt-1';
+                note.textContent = `แสดง ${maxPages} หน้าแรกจากทั้งหมด ${pdf.numPages} หน้า`;
+                containerEl.appendChild(note);
+            }
+        } catch (err) {
+            containerEl.innerHTML = '<div class="text-muted small py-3">ไม่สามารถเรนเดอร์ไฟล์ PDF ได้ กรุณากดเปิดเต็มจอ</div>';
+        }
+    }
+
     function clearPdfPreview() {
         if (previewObjectUrl) {
             URL.revokeObjectURL(previewObjectUrl);
             previewObjectUrl = '';
         }
-        document.getElementById('pdfPreviewFrame').src = '';
+        currentPdfArrayBuffer = null;
+        document.getElementById('pdfPreviewCanvasWrap').innerHTML = '';
         document.getElementById('openPreviewNewTabBtn').href = '#';
         document.getElementById('pdfPreviewBox').style.display = 'none';
     }
@@ -1228,23 +1297,30 @@
         const bookTitleVal = document.getElementById('bookTitle').value.trim();
         const senderNameVal = document.getElementById('senderName').value;
         const remarksVal = document.getElementById('remarks').value.trim() || "-";
-        const tempUrl = previewObjectUrl || URL.createObjectURL(file);
 
         const confirmRes = await Swal.fire({
             title: 'ยืนยันการเสนอเซ็นหนังสือ',
             html: `
-                <div class="text-start small mb-2">
-                    <div><strong>วันที่:</strong> ${escapeHtml(formattedDate)}</div>
-                    <div><strong>เรื่อง:</strong> ${escapeHtml(bookTitleVal)}</div>
-                    <div><strong>ผู้เสนอเซ็น:</strong> ${escapeHtml(senderNameVal)}</div>
-                    <div><strong>หมายเหตุ:</strong> ${escapeHtml(remarksVal)}</div>
-                    <div><strong>ไฟล์แนบ:</strong> ${escapeHtml(file.name)}</div>
+                <div class="confirm-summary-card">
+                    <div class="confirm-summary-item"><strong>วันที่:</strong> ${escapeHtml(formattedDate)}</div>
+                    <div class="confirm-summary-item"><strong>เรื่อง:</strong> ${escapeHtml(bookTitleVal)}</div>
+                    <div class="confirm-summary-item"><strong>ผู้เสนอเซ็น:</strong> ${escapeHtml(senderNameVal)}</div>
+                    <div class="confirm-summary-item"><strong>หมายเหตุ:</strong> ${escapeHtml(remarksVal)}</div>
+                    <div class="confirm-summary-item"><strong>ไฟล์แนบ:</strong> ${escapeHtml(file.name)}</div>
                 </div>
-                <iframe src="${tempUrl}" style="width:100%;height:200px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
+                <div id="swalPdfCanvasWrap" class="pdf-canvas-wrap" style="max-height:220px;"></div>
             `,
             showCancelButton: true,
             confirmButtonText: 'ยืนยันส่งเสนอเซ็น',
-            cancelButtonText: 'กลับไปตรวจสอบ'
+            cancelButtonText: 'กลับไปตรวจสอบ',
+            confirmButtonColor: '#1a5276',
+            didOpen: async () => {
+                const wrap = document.getElementById('swalPdfCanvasWrap');
+                if (wrap) {
+                    const buf = currentPdfArrayBuffer || await file.arrayBuffer();
+                    await renderPdfToContainer(buf, wrap, 2);
+                }
+            }
         });
 
         if (!confirmRes.isConfirmed) return;
@@ -1320,7 +1396,7 @@
         };
     });
 
-    document.getElementById('fileInput').addEventListener('change', function() {
+    document.getElementById('fileInput').addEventListener('change', async function() {
         const fileSizeInfo = document.getElementById('fileSizeInfo');
         const fileSizeValue = document.getElementById('fileSizeValue');
         const file = this.files[0];
@@ -1342,9 +1418,11 @@
                     URL.revokeObjectURL(previewObjectUrl);
                 }
                 previewObjectUrl = URL.createObjectURL(file);
-                document.getElementById('pdfPreviewFrame').src = previewObjectUrl;
                 document.getElementById('openPreviewNewTabBtn').href = previewObjectUrl;
                 document.getElementById('pdfPreviewBox').style.display = 'block';
+
+                currentPdfArrayBuffer = await file.arrayBuffer();
+                await renderPdfToContainer(currentPdfArrayBuffer, document.getElementById('pdfPreviewCanvasWrap'), 3);
             }
         } else {
             fileSizeInfo.style.display = 'none';
