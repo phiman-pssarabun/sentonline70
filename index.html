@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบเสนอเซ็นหนังสือ ประจำปี 2570 - PS-Sarabun</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --primary: #1a5276;
+            --primary-light: #2980b9;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --main-gradient: linear-gradient(135deg, #1a5276, #2980b9);
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg);
+            color: #334155;
+            margin: 0;
+            padding-bottom: 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            background: #ffffff;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding: 10px 10px 8px 10px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+        }
+
+        .school-logo { height: 40px; }
+        .app-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin: 2px 0 0 0; }
+        .app-subtitle {
+            color: #64748b;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        @media (min-width: 768px) {
+            .school-logo { height: 50px; }
+            .app-title { font-size: 1.6rem; }
+            .app-subtitle { font-size: 1.05rem; font-weight: 500; }
+        }
+
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 0 10px;
+        }
+
+        .form-card {
+            max-width: 750px;
+            margin: 24px auto;
+            background: var(--white);
+            padding: 32px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: var(--primary);
+            border-left: 6px solid var(--primary);
+            padding: 8px 15px;
+            margin: 20px 0;
+            font-size: 1.15rem;
+            background: #f1f5f9;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .form-label { font-weight: 600; color: #475569; margin-bottom: 8px; }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(26, 82, 118, 0.1);
+        }
+
+        .btn-submit {
+            background: var(--main-gradient);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.25);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(26, 82, 118, 0.35);
+            filter: brightness(1.08);
+        }
+
+        .btn-history {
+            background: #ffffff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 12px 18px;
+            border-radius: 14px;
+            width: 100%;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-history:hover {
+            background: #f0f7ff;
+        }
+
+        /* --- ส่วนประวัติและสถานะ --- */
+        #historySection {
+            display: none;
+            margin: 24px auto;
+        }
+
+        .history-topbar {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            border-left: 7px solid var(--primary);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .status-pending { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+        .status-success { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
+
+        .director-note-box {
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #fef9c3;
+            border-left: 3px solid #eab308;
+            color: #713f12;
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .btn-open-desktop {
+            background: var(--main-gradient);
+            color: white !important;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .mobile-item-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .btn-open {
+            background: var(--main-gradient);
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* --- หน้ารายละเอียดหนังสือสำหรับ ผอ. --- */
+        #docDetailSection {
+            display: none;
+            max-width: 780px;
+            margin: 24px auto;
+        }
+
+        .detail-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border-top: 6px solid var(--primary);
+        }
+
+        .detail-row {
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+        .detail-val { font-size: 1rem; color: #0f172a; font-weight: 600; }
+
+        .btn-retire-pdf {
+            background: var(--main-gradient);
+            color: #ffffff !important;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.25);
+        }
+
+        .btn-add-note {
+            background: #f8fafc;
+            color: var(--primary);
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-complete-review {
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            width: 100%;
+            margin-top: 12px;
+            box-shadow: 0 8px 20px rgba(21, 128, 61, 0.25);
+        }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .form-card, .detail-card {
+                margin: 12px 4px;
+                padding: 22px 16px;
+                border-radius: 18px;
+            }
+            .app-title { font-size: 1.35rem; }
+        }
+
+        textarea.form-control {
+            resize: none;
+            overflow: hidden;
+            min-height: 45px;
+            line-height: 1.6;
+        }
+
+        .site-footer {
+            padding: 32px 0 16px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
+    <h1 class="app-title">PS-Sarabun</h1>
+    <p class="app-subtitle">ระบบเสนอเซ็นหนังสือ โรงเรียนพิมานพิทยาสรรค์ ประจำปี 2570</p>
+    <div>
+        <span id="userBadge" class="user-badge">
+            <i class="fas fa-user-check"></i>
+            <span id="displayUserName">ผู้ใช้งาน</span>
+        </span>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- 1. หน้าเสนอเซ็นหนังสือ -->
+    <div id="createSection" class="form-card">
+        <form id="signForm">
+            <div class="section-title"><i class="fas fa-file-signature me-2"></i>รายละเอียดการเสนอเซ็น (ปี 2570)</div>
+
+            <div class="mb-4">
+                <label class="form-label">วันที่</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-primary"><i class="fas fa-calendar-day"></i></span>
+                    <input type="date" id="docDate" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">เรื่อง</label>
+                <textarea id="bookTitle" class="form-control" rows="2" required></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">ชื่อผู้เสนอเซ็น</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-primary"><i class="fas fa-user-tie"></i></span>
+                    <select id="senderName" class="form-select" required>
+                        <option value="" disabled selected>🔄 กำลังโหลดรายชื่อจากระบบ...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">แนบไฟล์เสนอเซ็น (เฉพาะไฟล์ PDF)</label>
+                <input type="file" id="fileInput" class="form-control" accept=".pdf" required>
+                <div id="fileSizeInfo" class="mt-2" style="display: none; font-size: 0.9rem;">
+                    <i class="fas fa-file-alt me-1 text-primary"></i> ขนาดไฟล์: <span id="fileSizeValue" class="fw-bold"></span>
+                </div>
+                <div class="form-text text-danger mt-2">
+                    <i class="fas fa-info-circle me-1"></i> รองรับไฟล์ขนาดไม่เกิน 50 MB
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">หมายเหตุ (ถ้ามี)</label>
+                <textarea id="remarks" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <i class="fas fa-paper-plane me-2"></i> ส่งเอกสารเสนอเซ็น
+            </button>
+
+            <button type="button" class="btn-history" onclick="openHistoryView()">
+                <i class="fas fa-clock-rotate-left me-2"></i> ประวัติการเสนอเซ็น / ตรวจสอบสถานะ
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. หน้าประวัติและสถานะการเสนอเซ็น (ใช้ชื่อผู้ใช้งานจากระบบหลัก ไม่ต้องกรอกรหัสซ้ำ) -->
+    <div id="historySection">
+        <div class="history-topbar">
+            <div>
+                <div class="small text-muted">ผู้ใช้งานระบบ</div>
+                <div id="historyUserTitle" class="fw-bold text-primary fs-5">ผู้ใช้งาน</div>
+            </div>
+            <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" onclick="openCreateView()">
+                <i class="fas fa-arrow-left me-1"></i> กลับหน้าเสนอเซ็น
+            </button>
+        </div>
+
+        <div id="noUserNotice" class="alert alert-warning rounded-4 text-center" style="display: none;">
+            <i class="fas fa-user-circle me-1"></i> กำลังแสดงรายการหนังสือที่เสนอเซ็นทั้งหมด (หากเข้าสู่ระบบจากหน้าหลัก ระบบจะแสดงชื่อของคุณอัตโนมัติ)
+        </div>
+
+        <div class="mobile-cards d-md-none" id="mobileCards"></div>
+
+        <div class="desktop-table d-none d-md-block card border-0 shadow-sm overflow-hidden" style="border-radius: 20px;">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="width: 140px;">วันที่</th>
+                        <th>รายการหนังสือ</th>
+                        <th style="width: 240px; text-align: center;">สถานะ / หมายเหตุ ผอ.</th>
+                        <th class="pe-4" style="width: 150px; text-align: center;">การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 mx-auto" style="max-width: 300px;">
+            <button id="prevBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="changePage(-1)">ก่อนหน้า</button>
+            <span class="small fw-bold"><span id="pageInfo">1 / 1</span></span>
+            <button id="nextBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="changePage(1)">ถัดไป</button>
+        </div>
+    </div>
+
+    <!-- 3. หน้ารายละเอียดหนังสือสำหรับ ผอ. (เปิดเมื่อกดลิงก์จาก LINE) -->
+    <div id="docDetailSection">
+        <div class="detail-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-primary m-0"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
+                <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">วันที่เสนอเซ็น</span>
+                <span id="detailDate" class="detail-val">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">เรื่อง</span>
+                <span id="detailTitle" class="detail-val">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">ชื่อผู้เสนอเซ็น</span>
+                <span id="detailSender" class="detail-val">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">หมายเหตุจากผู้เสนอ</span>
+                <span id="detailRemarks" class="detail-val">-</span>
+            </div>
+
+            <div class="mt-4">
+                <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
+                    <i class="fas fa-pen-nib"></i> เกษียณหนังสือ (เปิดไฟล์ PDF เพื่อลงนาม / แก้ไข)
+                </a>
+                <div class="form-text text-center mt-2">
+                    กดปุ่มเพื่อเปิดไฟล์ PDF แล้วใช้ปากกาหรือเครื่องมือแก้ไขลงนามและบันทึกทับไฟล์เดิมได้เลย จากนั้นกลับมาที่หน้านี้
+                </div>
+            </div>
+
+            <button type="button" class="btn-add-note" onclick="toggleDirectorNoteBox()">
+                <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ (ไม่บังคับ)
+            </button>
+
+            <div id="directorNoteBox" class="mt-3" style="display: none;">
+                <label class="form-label text-primary">หมายเหตุเพิ่มเติม / ข้อสั่งการถึงผู้เสนอ (หากไม่กรอกจะไม่แสดงใต้สถานะ)</label>
+                <textarea id="directorNoteInput" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งแก้ไขหรือข้อสั่งการเพิ่มเติม..."></textarea>
+            </div>
+
+            <button type="button" id="completeReviewBtn" class="btn-complete-review" onclick="submitCompleteReview()">
+                <i class="fas fa-check-circle me-2"></i> เสร็จสิ้น
+            </button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div>@2027 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div>
+    </footer>
+</div>
+
+<div id="loadingOverlay">
+    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+    <h5 class="mt-4 fw-bold text-primary">กำลังประมวลผล...</h5>
+    <p class="text-muted">กรุณารอสักครู่...</p>
+</div>
+
+<script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwLGjSdV5SUwLopEa4Y9r7KCGefePtUVIvs66NBEPZm0WUfMUdmAWZFfNJUq1_DbOhpEg/exec';
+    const STORAGE_NAME = 'ps_sarabun_user_name';
+    const STORAGE_ROLE = 'ps_sarabun_user_role';
+    const CERT_YEAR = 2570;
+
+    const form = document.getElementById('signForm');
+    const loading = document.getElementById('loadingOverlay');
+
+    let allRecords = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const rowsPerPage = 10;
+    let currentUserName = '';
+    let currentDoc = null;
+
+    function autoResizeTextarea(el) {
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight) + 'px';
+    }
+
+    document.querySelectorAll('textarea').forEach(el => {
+        el.addEventListener('input', function() {
+            autoResizeTextarea(this);
+        });
+    });
+
+    function initUserBadge() {
+        const name = (localStorage.getItem(STORAGE_NAME) || '').trim();
+        const role = localStorage.getItem(STORAGE_ROLE) || 'user';
+        const badge = document.getElementById('userBadge');
+        const label = document.getElementById('displayUserName');
+
+        if (name) {
+            currentUserName = name;
+            label.textContent = role === 'admin' ? `${name} (แอดมิน)` : name;
+            badge.style.display = 'inline-flex';
+        } else {
+            currentUserName = '';
+            badge.style.display = 'none';
+        }
+    }
+
+    function setDefaultDate2570() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        document.getElementById('docDate').value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDateThai(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return String(dateStr);
+        const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+        let yearBE = d.getFullYear() + 543;
+        if (yearBE < CERT_YEAR) yearBE = CERT_YEAR;
+        return `${d.getDate()} ${months[d.getMonth()]} ${yearBE}`;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    async function loadSystemData(docId = '') {
+        try {
+            const url = docId ? `${WEB_APP_URL}?docId=${encodeURIComponent(docId)}` : WEB_APP_URL;
+            const response = await fetch(url);
+            const data = await response.json();
+
+            allRecords = Array.isArray(data.records) ? data.records : [];
+
+            const select = document.getElementById('senderName');
+            if (data.members && data.members.length > 0) {
+                select.innerHTML = '<option value="" disabled selected>--- เลือกชื่อของคุณครู ---</option>';
+                data.members.forEach(member => {
+                    const option = document.createElement('option');
+                    const name = (typeof member === 'object') ? member.userName : member;
+                    option.value = name;
+                    option.text = name;
+                    if (currentUserName && name === currentUserName) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            } else if (currentUserName) {
+                select.innerHTML = `<option value="${escapeHtml(currentUserName)}" selected>${escapeHtml(currentUserName)}</option>`;
+            }
+
+            if (docId) {
+                currentDoc = data.doc || allRecords.find(r => r.fileId === docId) || null;
+                showDocDetailView(currentDoc);
+            }
+        } catch (error) {
+            console.error("Error loading data:", error);
+        }
+    }
+
+    function hideAllSections() {
+        document.getElementById('createSection').style.display = 'none';
+        document.getElementById('historySection').style.display = 'none';
+        document.getElementById('docDetailSection').style.display = 'none';
+    }
+
+    function openCreateView() {
+        hideAllSections();
+        document.getElementById('createSection').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    async function openHistoryView() {
+        initUserBadge();
+        hideAllSections();
+        document.getElementById('historySection').style.display = 'block';
+        window.scrollTo(0, 0);
+
+        const titleEl = document.getElementById('historyUserTitle');
+        const noticeEl = document.getElementById('noUserNotice');
+
+        if (currentUserName) {
+            titleEl.textContent = currentUserName;
+            noticeEl.style.display = 'none';
+        } else {
+            titleEl.textContent = 'ผู้ใช้งานทั่วไป';
+            noticeEl.style.display = 'block';
+        }
+
+        loading.style.display = 'flex';
+        await loadSystemData();
+        loading.style.display = 'none';
+
+        if (currentUserName) {
+            const cleanUser = currentUserName.replace(/^(นาย|นางสาว|นาง|ว่าที่ร้อยตรี|ดร\.)/g, "").replace(/\s+/g, "").trim();
+            const matched = allRecords.filter(r => {
+                const cleanRec = String(r.name || "").replace(/^(นาย|นางสาว|นาง|ว่าที่ร้อยตรี|ดร\.)/g, "").replace(/\s+/g, "").trim();
+                return cleanRec.includes(cleanUser) || cleanUser.includes(cleanRec);
+            });
+            filteredData = (matched.length > 0 ? matched : allRecords).slice().reverse();
+        } else {
+            filteredData = allRecords.slice().reverse();
+        }
+
+        currentPage = 1;
+        displayHistoryData();
+    }
+
+    function displayHistoryData() {
+        const tableBody = document.getElementById('tableBody');
+        const mobileCards = document.getElementById('mobileCards');
+        tableBody.innerHTML = '';
+        mobileCards.innerHTML = '';
+
+        const items = filteredData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+
+        if (items.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">ยังไม่มีประวัติการเสนอเซ็น</td></tr>`;
+            mobileCards.innerHTML = `<div class="mobile-item-card text-center text-muted">ยังไม่มีประวัติการเสนอเซ็น</div>`;
+            document.getElementById('pageInfo').textContent = '1 / 1';
+            return;
+        }
+
+        items.forEach(item => {
+            const isReviewed = item.status === "พิจารณาแล้ว";
+            const sClass = isReviewed ? "status-success" : "status-pending";
+            const statusText = isReviewed ? "พิจารณาแล้ว" : "รอพิจารณา";
+            const noteText = String(item.directorNote || "").trim();
+            const noteHtml = noteText
+                ? `<div class="director-note-box"><i class="fas fa-comment-dots me-1"></i>หมายเหตุ ผอ.: ${escapeHtml(noteText)}</div>`
+                : '';
+
+            const linkDesktop = item.file
+                ? `<a href="${escapeHtml(item.file)}" target="_blank" class="btn-open-desktop"><i class="fas fa-file-pdf"></i> เปิดดูเอกสาร</a>`
+                : '<span class="text-muted small">ไม่มีไฟล์</span>';
+
+            const linkMobile = item.file
+                ? `<a href="${escapeHtml(item.file)}" target="_blank" class="btn-open"><i class="fas fa-file-pdf"></i> เปิดดูเอกสาร</a>`
+                : '<button class="btn btn-light btn-sm w-100" disabled>ไม่มีไฟล์</button>';
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td class="ps-4">${escapeHtml(item.date)}</td>
+                    <td class="fw-bold text-wrap">${escapeHtml(item.title)}</td>
+                    <td class="text-center">
+                        <span class="status-badge ${sClass}">${statusText}</span>
+                        ${noteHtml}
+                    </td>
+                    <td class="pe-4 text-center">${linkDesktop}</td>
+                </tr>`;
+
+            mobileCards.innerHTML += `
+                <div class="mobile-item-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="small text-muted">${escapeHtml(item.date)}</span>
+                        <div class="text-end">
+                            <span class="status-badge ${sClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="fw-bold mb-2">${escapeHtml(item.title)}</div>
+                    ${noteHtml}
+                    <div class="mt-3">${linkMobile}</div>
+                </div>`;
+        });
+
+        const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
+        document.getElementById('pageInfo').textContent = `${currentPage} / ${totalPages}`;
+        document.getElementById('prevBtn').disabled = currentPage <= 1;
+        document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    }
+
+    function changePage(dir) {
+        const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
+        const nextPage = currentPage + dir;
+        if (nextPage < 1 || nextPage > totalPages) return;
+        currentPage = nextPage;
+        displayHistoryData();
+        window.scrollTo(0, 0);
+    }
+
+    function showDocDetailView(doc) {
+        hideAllSections();
+        document.getElementById('docDetailSection').style.display = 'block';
+
+        if (!doc) {
+            document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
+            document.getElementById('retirePdfBtn').style.display = 'none';
+            document.getElementById('completeReviewBtn').disabled = true;
+            return;
+        }
+
+        const isReviewed = doc.status === "พิจารณาแล้ว";
+        const badge = document.getElementById('detailStatusBadge');
+        badge.className = `status-badge ${isReviewed ? 'status-success' : 'status-pending'}`;
+        badge.textContent = isReviewed ? 'พิจารณาแล้ว' : 'รอพิจารณา';
+
+        document.getElementById('detailDate').textContent = doc.date || '-';
+        document.getElementById('detailTitle').textContent = doc.title || '-';
+        document.getElementById('detailSender').textContent = doc.name || '-';
+        document.getElementById('detailRemarks').textContent = doc.remarks || '-';
+
+        const retireBtn = document.getElementById('retirePdfBtn');
+        if (doc.file) {
+            retireBtn.href = doc.file;
+            retireBtn.style.display = 'inline-flex';
+        } else {
+            retireBtn.style.display = 'none';
+        }
+
+        if (doc.directorNote) {
+            document.getElementById('directorNoteBox').style.display = 'block';
+            document.getElementById('directorNoteInput').value = doc.directorNote;
+            autoResizeTextarea(document.getElementById('directorNoteInput'));
+        }
+    }
+
+    function toggleDirectorNoteBox() {
+        const box = document.getElementById('directorNoteBox');
+        const isHidden = box.style.display === 'none';
+        box.style.display = isHidden ? 'block' : 'none';
+        if (isHidden) {
+            document.getElementById('directorNoteInput').focus();
+        }
+    }
+
+    async function submitCompleteReview() {
+        if (!currentDoc || !currentDoc.fileId) return;
+
+        const noteValue = document.getElementById('directorNoteInput').value.trim();
+        loading.style.display = 'flex';
+
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'completeReview',
+                    fileId: currentDoc.fileId,
+                    directorNote: noteValue
+                })
+            });
+            const result = await response.json();
+            loading.style.display = 'none';
+
+            if (result.status === 'success') {
+                currentDoc.status = 'พิจารณาแล้ว';
+                currentDoc.directorNote = noteValue;
+                const badge = document.getElementById('detailStatusBadge');
+                badge.className = 'status-badge status-success';
+                badge.textContent = 'พิจารณาแล้ว';
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกเสร็จสิ้น',
+                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้วค่ะ'
+                });
+            } else {
+                throw new Error(result.message || 'บันทึกไม่สำเร็จ');
+            }
+        } catch (err) {
+            loading.style.display = 'none';
+            Swal.fire({
+                icon: 'error',
+                title: 'เกิดข้อผิดพลาด',
+                text: err.message
+            });
+        }
+    }
+
+    // ส่งฟอร์มเสนอเซ็นหนังสือใหม่
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = document.getElementById('fileInput').files[0];
+
+        if (!file) {
+            Swal.fire('กรุณาแนบไฟล์', 'ยังไม่ได้เลือกไฟล์ค่ะ', 'warning');
+            return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            Swal.fire('ไฟล์มีขนาดใหญ่เกินไป', 'รองรับไฟล์ขนาดไม่เกิน 50 MB ค่ะ', 'error');
+            return;
+        }
+
+        loading.style.display = 'flex';
+
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = async function() {
+            const payload = {
+                action: 'createDocument',
+                date: formatDateThai(document.getElementById('docDate').value),
+                title: document.getElementById('bookTitle').value,
+                name: document.getElementById('senderName').value,
+                remarks: document.getElementById('remarks').value || "-",
+                fileData: reader.result.split(',')[1],
+                fileName: file.name,
+                fileType: file.type
+            };
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    loading.style.display = 'none';
+                    form.reset();
+                    setDefaultDate2570();
+                    if (currentUserName) {
+                        document.getElementById('senderName').value = currentUserName;
+                    }
+                    document.querySelectorAll('textarea').forEach(el => { el.style.height = 'auto'; });
+                    document.getElementById('fileSizeInfo').style.display = 'none';
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ส่งเอกสารสำเร็จ!',
+                        html: `
+                            <p class="mb-3">ระบบบันทึกข้อมูลเรียบร้อยแล้วค่ะ</p>
+                            <button type="button" id="swalOpenHistoryBtn" class="btn btn-primary w-100" style="border-radius: 12px; padding: 12px; font-weight: 600; background: #1a5276; border: none;">
+                                <i class="fas fa-clock-rotate-left me-2"></i> ดูประวัติและสถานะการเสนอเซ็น
+                            </button>
+                        `,
+                        showConfirmButton: true,
+                        confirmButtonText: 'ตกลง',
+                        confirmButtonColor: '#64748b',
+                        didOpen: () => {
+                            const btn = document.getElementById('swalOpenHistoryBtn');
+                            if (btn) {
+                                btn.addEventListener('click', () => {
+                                    Swal.close();
+                                    openHistoryView();
+                                });
+                            }
+                        }
+                    });
+                } else {
+                    throw new Error('Server returned ' + response.status);
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ส่งไม่สำเร็จ (หน้าบ้าน)',
+                    text: 'Error: ' + error.message
+                });
+            }
+        };
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function() {
+        const fileSizeInfo = document.getElementById('fileSizeInfo');
+        const fileSizeValue = document.getElementById('fileSizeValue');
+        const file = this.files[0];
+
+        if (file) {
+            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+            fileSizeValue.innerText = sizeInMB + " MB";
+            fileSizeInfo.style.display = 'block';
+
+            if (parseFloat(sizeInMB) > 50) {
+                fileSizeValue.classList.replace('text-primary', 'text-danger');
+                Swal.fire('ไฟล์มีขนาดใหญ่เกินไป', 'ไฟล์ของคุณมีขนาด ' + sizeInMB + ' MB ซึ่งเกินขีดจำกัด 50 MB ค่ะ', 'error');
+            } else {
+                fileSizeValue.classList.remove('text-danger');
+                fileSizeValue.classList.add('text-primary');
+            }
+        } else {
+            fileSizeInfo.style.display = 'none';
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initUserBadge();
+        setDefaultDate2570();
+        const urlParams = new URLSearchParams(window.location.search);
+        const docId = urlParams.get('docId');
+        if (docId) {
+            loadSystemData(docId);
+        } else {
+            openCreateView();
+            loadSystemData();
+        }
+    });
+</script>
+</body>
+</html>
