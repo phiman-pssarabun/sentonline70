@@ -104,6 +104,7 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            white-space: nowrap;
             transition: all 0.2s ease;
             box-shadow: 0 4px 12px rgba(26, 82, 118, 0.08);
         }
@@ -167,6 +168,7 @@
             font-weight: 700;
             font-size: 1.05rem;
             margin-top: 20px;
+            white-space: nowrap;
             transition: all 0.3s ease;
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.25);
         }
@@ -239,6 +241,7 @@
             align-items: center;
             gap: 4px;
             font-weight: 600;
+            white-space: nowrap;
             border: none;
         }
 
@@ -250,6 +253,7 @@
             border-radius: 8px;
             font-size: 0.78rem;
             font-weight: 600;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -263,6 +267,7 @@
             border-radius: 8px;
             font-size: 0.78rem;
             font-weight: 600;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -292,6 +297,22 @@
             border-top: 6px solid var(--primary);
         }
 
+        .detail-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .detail-heading {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            white-space: nowrap;
+        }
+
         .detail-row {
             padding: 10px 0;
             border-bottom: 1px dashed #e2e8f0;
@@ -301,7 +322,7 @@
         }
         .detail-row:last-child { border-bottom: none; }
         .detail-label { font-size: 0.82rem; color: #64748b; font-weight: 600; }
-        .detail-val { font-size: 0.98rem; color: #0f172a; font-weight: 600; line-height: 1.5; }
+        .detail-val { font-size: 0.98rem; color: #0f172a; font-weight: 600; line-height: 1.45; }
 
         .btn-retire-pdf {
             background: var(--main-gradient);
@@ -312,6 +333,7 @@
             font-weight: 700;
             font-size: 0.98rem;
             width: 100%;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -330,6 +352,7 @@
             font-size: 0.9rem;
             width: 100%;
             margin-top: 10px;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -347,6 +370,7 @@
             font-size: 0.9rem;
             width: 100%;
             margin-top: 10px;
+            white-space: nowrap;
         }
 
         .btn-add-note {
@@ -359,6 +383,7 @@
             font-weight: 700;
             width: 100%;
             margin-top: 12px;
+            white-space: nowrap;
         }
 
         .btn-complete-review {
@@ -371,6 +396,7 @@
             font-size: 1rem;
             width: 100%;
             margin-top: 12px;
+            white-space: nowrap;
             box-shadow: 0 8px 20px rgba(21, 128, 61, 0.22);
         }
 
@@ -391,12 +417,12 @@
             .main-container { padding: 0 10px; }
             .form-card, .detail-card {
                 margin: 12px 0;
-                padding: 18px 15px 22px 15px;
+                padding: 18px 14px 20px 14px;
                 border-radius: 18px;
             }
             .pdf-preview-frame { height: 220px; }
             .section-title {
-                font-size: 0.98rem;
+                font-size: 0.95rem;
                 padding: 6px 12px;
                 margin-bottom: 14px;
             }
@@ -407,18 +433,24 @@
                 border-radius: 11px;
             }
             .btn-top-history {
-                padding: 6px 12px;
-                font-size: 0.76rem;
+                padding: 6px 11px;
+                font-size: 0.74rem;
                 gap: 5px;
             }
-            .btn-submit, .btn-retire-pdf, .btn-complete-review {
-                padding: 12px 14px;
-                font-size: 0.94rem;
+            .btn-submit, .btn-complete-review {
+                padding: 12px 12px;
+                font-size: 0.92rem;
+                border-radius: 13px;
+            }
+            .btn-retire-pdf {
+                padding: 11px 10px;
+                font-size: 0.82rem;
+                gap: 6px;
                 border-radius: 13px;
             }
             .btn-add-note, .btn-original-file, .btn-reconsider {
-                padding: 10px 14px;
-                font-size: 0.88rem;
+                padding: 10px 10px;
+                font-size: 0.82rem;
                 border-radius: 13px;
             }
             .history-topbar {
@@ -436,8 +468,12 @@
                 font-size: 0.92rem;
                 line-height: 1.45;
             }
-            .detail-card h4 {
-                font-size: 1.05rem;
+            .detail-heading {
+                font-size: 0.96rem;
+            }
+            .status-badge {
+                padding: 4px 9px;
+                font-size: 0.72rem;
             }
             .detail-val {
                 font-size: 0.9rem;
@@ -585,8 +621,8 @@
     <!-- 3. หน้ารายละเอียดหนังสือสำหรับ ผอ. (เปิดเมื่อกดลิงก์จาก LINE) -->
     <div id="docDetailSection">
         <div class="detail-card">
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                <h4 class="fw-bold text-primary m-0"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
+            <div class="detail-header-row">
+                <h4 class="detail-heading"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
                 <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
             </div>
 
@@ -611,25 +647,22 @@
 
             <div class="mt-3">
                 <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
-                    <i class="fas fa-pen-nib"></i> เกษียณหนังสือ (เปิดไฟล์ PDF เพื่อลงนาม / แก้ไข)
+                    <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
                 </a>
                 <a id="originalFileBtn" href="#" target="_blank" class="btn-original-file" style="display: none;">
                     <i class="fas fa-file-pdf"></i> เรียกไฟล์ต้นฉบับเพื่อแก้ไข / พิจารณาใหม่
                 </a>
                 <button type="button" id="reconsiderBtn" class="btn-reconsider" style="display: none;" onclick="reopenReviewStatus()">
-                    <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่ (เปลี่ยนสถานะเป็นรอพิจารณา)
+                    <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
                 </button>
-                <div class="form-text text-center mt-2" style="font-size: 0.78rem;">
-                    กดปุ่มเพื่อเปิดไฟล์ PDF แล้วใช้ปากกาหรือเครื่องมือแก้ไขลงนามและบันทึกทับไฟล์เดิมได้เลย จากนั้นกลับมาที่หน้านี้
-                </div>
             </div>
 
             <button type="button" class="btn-add-note" onclick="toggleDirectorNoteBox()">
-                <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ (ไม่บังคับ)
+                <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
             </button>
 
             <div id="directorNoteBox" class="mt-3" style="display: none;">
-                <label class="form-label text-primary">หมายเหตุเพิ่มเติม / ข้อสั่งการถึงผู้เสนอ (หากไม่กรอกจะไม่แสดงใต้สถานะ)</label>
+                <label class="form-label text-primary">หมายเหตุเพิ่มเติม / ข้อสั่งการถึงผู้เสนอ</label>
                 <textarea id="directorNoteInput" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งแก้ไขหรือข้อสั่งการเพิ่มเติม..."></textarea>
             </div>
 
