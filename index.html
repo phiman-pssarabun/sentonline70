@@ -1065,6 +1065,7 @@
     <p class="text-muted small mb-0">กรุณารอสักครู่...</p>
 </div>
 
+
 <script>
     if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1924,6 +1925,8 @@
                     clearDirectorOverwriteFlag(currentDoc.fileId);
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = noteValue;
+                    currentDoc.updatedAt = Date.now();
+                    showDocDetailView(currentDoc);
                     closeDirectorScreen();
                     return;
                 }
@@ -1946,6 +1949,8 @@
                 if (checkResult.status === 'success' && checkResult.retired) {
                     clearDirectorOverwriteFlag(currentDoc.fileId);
                     currentDoc.status = 'พิจารณาแล้ว';
+                    currentDoc.updatedAt = Date.now();
+                    showDocDetailView(currentDoc);
                     closeDirectorScreen();
                     return;
                 }
@@ -1953,19 +1958,7 @@
                 setDirectorLoading(false);
             }
 
-            if (currentDoc.status === 'พิจารณาแล้ว') {
-                closeDirectorScreen();
-                return;
-            }
-
-            // ยังไม่มีการเกษียณทับไฟล์เดิม อัปโหลดไฟล์เกษียณ หรือกรอกหมายเหตุ -> คงสถานะ "รอพิจารณา"
-            await Swal.fire({
-                icon: 'info',
-                title: 'ยังไม่มีการเกษียณหนังสือ',
-                text: 'สถานะจะเปลี่ยนเป็น "พิจารณาแล้ว" เฉพาะเมื่อเกษียณทับไฟล์เดิม อัปโหลดไฟล์เกษียณ หรือกรอกหมายเหตุค่ะ ระบบจะปิดหน้าต่างโดยคงสถานะ "รอพิจารณา" ไว้',
-                confirmButtonText: 'รับทราบและปิด',
-                confirmButtonColor: '#1a5276'
-            });
+            // ไม่มีการเกษียณและไม่มีหมายเหตุ -> ปิดหน้าต่างเงียบ ๆ โดยคงสถานะ "รอพิจารณา"
             closeDirectorScreen();
         } catch (err) {
             setDirectorLoading(false);
