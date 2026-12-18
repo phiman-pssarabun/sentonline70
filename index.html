@@ -1081,6 +1081,13 @@
     let previewObjectUrl = '';
     let currentPdfArrayBuffer = null;
 
+    function appendCacheBust(url, versionKey) {
+        if (!url || url === '#') return '#';
+        const v = versionKey || Date.now();
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}v=${encodeURIComponent(v)}`;
+    }
+
     function setDirectorLoading(isLoading) {
         const topBar = document.getElementById('topLinearProgress');
         const inlineBar = document.getElementById('detailInlineProgress');
@@ -1217,8 +1224,11 @@
 
     async function loadSystemData(docId = '') {
         try {
-            const url = docId ? `${WEB_APP_URL}?docId=${encodeURIComponent(docId)}` : WEB_APP_URL;
-            const response = await fetch(url);
+            const cacheKey = Date.now();
+            const baseUrl = docId
+                ? `${WEB_APP_URL}?docId=${encodeURIComponent(docId)}&_=${cacheKey}`
+                : `${WEB_APP_URL}?_=${cacheKey}`;
+            const response = await fetch(baseUrl, { cache: 'no-store' });
             const data = await response.json();
 
             allRecords = Array.isArray(data.records) ? data.records : [];
@@ -1323,8 +1333,9 @@
                 ? `<div class="director-note-text">หมายเหตุ ผอ.: ${escapeHtml(noteText)}</div>`
                 : '';
 
-            const viewUrl = item.file || item.downloadUrl || '#';
-            const dlUrl = item.downloadUrl || item.file || '#';
+            const versionTag = item.updatedAt || item.fileId || Date.now();
+            const viewUrl = appendCacheBust(item.file || item.downloadUrl || '#', versionTag);
+            const dlUrl = appendCacheBust(item.downloadUrl || item.file || '#', versionTag);
             const encodedId = encodeURIComponent(item.fileId || '');
 
             const editBtnHtml = isReviewed
@@ -1333,8 +1344,8 @@
 
             const actionHtml = `
                 <div class="action-btn-group ${isReviewed ? 'single-col-last' : ''}">
-                    <a href="${escapeHtml(viewUrl)}" target="_blank" class="btn-act-view"><i class="fas fa-eye"></i> ดูไฟล์</a>
-                    <a href="${escapeHtml(dlUrl)}" target="_blank" class="btn-act-download"><i class="fas fa-download"></i> ดาวน์โหลด</a>
+                    <a href="${escapeHtml(viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn-act-view"><i class="fas fa-eye"></i> ดูไฟล์</a>
+                    <a href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener noreferrer" class="btn-act-download"><i class="fas fa-download"></i> ดาวน์โหลด</a>
                     ${editBtnHtml}
                     <button type="button" class="btn-act-delete" onclick="deleteHistoryItem('${encodedId}')"><i class="fas fa-trash"></i> ลบ</button>
                 </div>`;
@@ -1486,12 +1497,14 @@
         const sendUpdateRequest = async (filePayload = null) => {
             loading.style.display = 'flex';
             try {
+                const clientVersion = Date.now();
                 const body = {
                     action: 'updateDocument',
                     fileId: fileId,
                     date: formValues.date,
                     title: formValues.title,
-                    remarks: formValues.remarks
+                    remarks: formValues.remarks,
+                    clientVersion: clientVersion
                 };
                 if (filePayload) {
                     body.fileData = filePayload.fileData;
@@ -1508,6 +1521,16 @@
                 loading.style.display = 'none';
 
                 if (result.status === 'success') {
+                    const targetRec = allRecords.find(r => r.fileId === fileId);
+                    if (targetRec) {
+                        targetRec.date = formValues.date;
+                        targetRec.title = formValues.title;
+                        targetRec.remarks = formValues.remarks;
+                        targetRec.updatedAt = clientVersion;
+                        if (result.fileId) targetRec.fileId = result.fileId;
+                        if (result.fileUrl) targetRec.file = result.fileUrl;
+                        if (result.downloadUrl) targetRec.downloadUrl = result.downloadUrl;
+                    }
                     await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลและไฟล์เรียบร้อยแล้วค่ะ' });
                     await openHistoryView();
                 } else {
@@ -1618,7 +1641,7 @@
         const noteInput = document.getElementById('directorNoteInput');
         const viewPendingBtn = document.getElementById('viewPendingPdfBtn');
         const viewReviewedBtn = document.getElementById('viewReviewedPdfBtn');
-        const docUrl = doc.file || doc.downloadUrl || '#';
+        const docUrl = appendCacheBust(doc.file || doc.downloadUrl || '#', doc.updatedAt || doc.fileId || Date.now());
 
         if (isReviewed) {
             pendingGroup.style.display = 'none';
@@ -1686,7 +1709,7 @@
 
         if (chosenMode === 'overwrite') {
             if (currentDoc.file) {
-                window.open(currentDoc.file, '_blank');
+                window.open(appendCacheBust(currentDoc.file, Date.now()), '_blank');
             }
         } else if (chosenMode === 'upload') {
             await uploadReplacementFile();
@@ -1763,6 +1786,7 @@
                 if (result.status === 'success') {
                     currentDoc.fileId = result.fileId;
                     currentDoc.file = result.fileUrl;
+                    currentDoc.updatedAt = Date.now();
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = picked.note;
                     showDocDetailView(currentDoc);
@@ -1795,6 +1819,7 @@
             if (result.status === 'success') {
                 currentDoc.fileId = result.fileId;
                 currentDoc.file = result.fileUrl;
+                currentDoc.updatedAt = Date.now();
                 currentDoc.status = 'รอพิจารณา';
                 showDocDetailView(currentDoc);
             } else {
