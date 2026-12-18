@@ -1091,6 +1091,8 @@
     let isDirectorMode = false;
     let previewObjectUrl = '';
     let currentPdfArrayBuffer = null;
+    let isSyncingDirectorDoc = false;
+    let lastDirectorSyncAt = 0;
 
     const SWAL_MODAL_CLASSES = {
         container: 'swal-confirm-container',
@@ -1885,6 +1887,54 @@
             });
         }
     }
+
+    async function syncCurrentDirectorDoc() {
+        if (!isDirectorMode || !currentDoc || !currentDoc.fileId) return;
+        if (currentDoc.status === 'พิจารณาแล้ว') return;
+        if (isSyncingDirectorDoc) return;
+
+        const now = Date.now();
+        if (now - lastDirectorSyncAt < 2500) return;
+
+        isSyncingDirectorDoc = true;
+        lastDirectorSyncAt = now;
+        setDirectorLoading(true);
+
+        try {
+            const res = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({
+                    action: 'syncStatus',
+                    fileId: currentDoc.fileId
+                })
+            });
+            const result = await res.json();
+            if (result.status === 'success' && result.statusText === 'พิจารณาแล้ว') {
+                currentDoc.status = 'พิจารณาแล้ว';
+                currentDoc.updatedAt = Date.now();
+                if (result.directorNote !== undefined) {
+                    currentDoc.directorNote = result.directorNote;
+                }
+                showDocDetailView(currentDoc);
+            }
+        } catch (err) {
+            console.error('syncCurrentDirectorDoc error:', err);
+        } finally {
+            setDirectorLoading(false);
+            isSyncingDirectorDoc = false;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            syncCurrentDirectorDoc();
+        }
+    });
+
+    window.addEventListener('focus', () => {
+        syncCurrentDirectorDoc();
+    });
 
     // ส่งฟอร์มเสนอเซ็นหนังสือใหม่ (พรีวิวและยืนยันก่อนส่งจริง)
     form.addEventListener('submit', async (e) => {
