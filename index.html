@@ -32,6 +32,57 @@
             font-size: 0.96rem;
         }
 
+        /* แถบโหลดแบบเส้นวิ่งด้านบน */
+        .top-linear-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(26, 82, 118, 0.14);
+            z-index: 10000;
+            overflow: hidden;
+            display: none;
+        }
+
+        .top-linear-progress.is-active {
+            display: block;
+        }
+
+        .top-linear-progress-bar {
+            width: 42%;
+            height: 100%;
+            background: linear-gradient(90deg, #1a5276, #2980b9, #38bdf8, #1a5276);
+            background-size: 200% 100%;
+            animation: linearBarSlide 1.05s ease-in-out infinite;
+        }
+
+        @keyframes linearBarSlide {
+            0% { transform: translateX(-110%); background-position: 0% 50%; }
+            100% { transform: translateX(310%); background-position: 100% 50%; }
+        }
+
+        .detail-inline-progress {
+            height: 4px;
+            width: 100%;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .detail-inline-progress.is-active {
+            display: block;
+        }
+
+        .detail-inline-progress-bar {
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, #1a5276, #2980b9, #22c55e);
+            animation: linearBarSlide 1s ease-in-out infinite;
+        }
+
         .app-header {
             background: #ffffff;
             text-align: center;
@@ -198,7 +249,6 @@
         }
         .confirm-summary-item:last-child { border-bottom: none; }
 
-        /* โมดอล SweetAlert2 ขยายตามหน้าจอคอมและจัดสัดส่วนมือถือ */
         .swal-confirm-popup {
             border-radius: 22px !important;
             padding: 22px 24px !important;
@@ -408,7 +458,6 @@
         .status-pending { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
         .status-success { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
 
-        /* คอมเมนต์ ผอ. แบบข้อความล้วน ไม่มีพื้นหลัง */
         .director-note-text {
             margin-top: 6px;
             color: #475569;
@@ -418,14 +467,8 @@
             word-break: break-word;
         }
 
-        .desktop-table .director-note-text {
-            text-align: center;
-        }
-
-        .mobile-item-card .director-note-text {
-            text-align: left;
-            margin-top: 4px;
-        }
+        .desktop-table .director-note-text { text-align: center; }
+        .mobile-item-card .director-note-text { text-align: left; margin-top: 4px; }
 
         .detail-note-text {
             margin-top: 10px;
@@ -436,25 +479,11 @@
         }
 
         .desktop-table th,
-        .desktop-table td {
-            vertical-align: middle;
-        }
+        .desktop-table td { vertical-align: middle; }
 
-        .desktop-table .col-date {
-            white-space: nowrap;
-            width: 185px;
-        }
-
-        .desktop-table .col-status {
-            width: 240px;
-            text-align: center;
-        }
-
-        .desktop-table .col-actions {
-            width: 345px;
-            text-align: center;
-            white-space: nowrap;
-        }
+        .desktop-table .col-date { white-space: nowrap; width: 185px; }
+        .desktop-table .col-status { width: 240px; text-align: center; }
+        .desktop-table .col-actions { width: 345px; text-align: center; white-space: nowrap; }
 
         .action-btn-group {
             display: inline-flex;
@@ -469,6 +498,10 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
             width: 100%;
+        }
+
+        .mobile-item-card .action-btn-group.single-col-last > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
         }
 
         .mobile-item-card .action-btn-group .btn-act-view,
@@ -607,6 +640,24 @@
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.22);
         }
 
+        .btn-view-reviewed {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            color: #ffffff !important;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-weight: 700;
+            font-size: 1.02rem;
+            width: 100%;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(3, 105, 161, 0.2);
+        }
+
         .btn-reconsider {
             background: #fff7ed;
             color: #c2410c;
@@ -645,6 +696,15 @@
             margin-top: 12px;
             white-space: nowrap;
             box-shadow: 0 8px 20px rgba(21, 128, 61, 0.22);
+        }
+
+        .close-hint-text {
+            display: none;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #15803d;
+            font-weight: 600;
         }
 
         #loadingOverlay {
@@ -690,7 +750,7 @@
                 font-size: 0.92rem;
                 border-radius: 13px;
             }
-            .btn-retire-pdf {
+            .btn-retire-pdf, .btn-view-reviewed {
                 padding: 11px 10px;
                 font-size: 0.82rem;
                 gap: 6px;
@@ -746,6 +806,10 @@
     </style>
 </head>
 <body>
+
+<div id="topLinearProgress" class="top-linear-progress">
+    <div class="top-linear-progress-bar"></div>
+</div>
 
 <header class="app-header">
     <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
@@ -870,6 +934,10 @@
     <!-- 3. หน้ารายละเอียดหนังสือสำหรับ ผอ. (เปิดเมื่อกดลิงก์จาก LINE) -->
     <div id="docDetailSection">
         <div class="detail-card">
+            <div id="detailInlineProgress" class="detail-inline-progress">
+                <div class="detail-inline-progress-bar"></div>
+            </div>
+
             <div class="detail-header-row">
                 <h4 class="detail-heading"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
                 <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
@@ -914,11 +982,23 @@
                 </button>
             </div>
 
-            <!-- โซนหลังพิจารณาเรียบร้อยแล้ว -->
+            <!-- โซนหลังเกษียณเสร็จแล้ว: ดูหนังสือพิจารณาแล้ว / พิจารณาใหม่ / เสร็จสิ้น -->
             <div id="reviewedActionsGroup" class="mt-3" style="display: none;">
+                <a id="viewReviewedPdfBtn" href="#" target="_blank" class="btn-view-reviewed">
+                    <i class="fas fa-file-pdf"></i> ดูหนังสือพิจารณาแล้ว
+                </a>
+
                 <button type="button" id="reconsiderBtn" class="btn-reconsider" onclick="reconsiderAndRestoreOriginal()">
                     <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
                 </button>
+
+                <button type="button" id="finishReviewedBtn" class="btn-complete-review" onclick="closeDirectorScreen()">
+                    <i class="fas fa-check-circle me-2"></i> เสร็จสิ้น
+                </button>
+            </div>
+
+            <div id="closeHintText" class="close-hint-text">
+                บันทึกเรียบร้อยแล้ว สามารถปิดหน้าต่างนี้ได้ทันทีค่ะ
             </div>
         </div>
     </div>
@@ -960,6 +1040,19 @@
     let isDirectorMode = false;
     let previewObjectUrl = '';
     let currentPdfArrayBuffer = null;
+
+    function setDirectorLoading(isLoading) {
+        const topBar = document.getElementById('topLinearProgress');
+        const inlineBar = document.getElementById('detailInlineProgress');
+        topBar.classList.toggle('is-active', isLoading);
+        inlineBar.classList.toggle('is-active', isLoading);
+
+        const buttons = document.querySelectorAll('#docDetailSection button, #docDetailSection a');
+        buttons.forEach(btn => {
+            btn.style.pointerEvents = isLoading ? 'none' : '';
+            btn.style.opacity = isLoading ? '0.65' : '';
+        });
+    }
 
     function autoResizeTextarea(el) {
         el.style.height = 'auto';
@@ -1194,11 +1287,15 @@
             const dlUrl = item.downloadUrl || item.file || '#';
             const encodedId = encodeURIComponent(item.fileId || '');
 
+            const editBtnHtml = isReviewed
+                ? ''
+                : `<button type="button" class="btn-act-edit" onclick="editHistoryItem('${encodedId}')"><i class="fas fa-pen"></i> แก้ไข</button>`;
+
             const actionHtml = `
-                <div class="action-btn-group">
+                <div class="action-btn-group ${isReviewed ? 'single-col-last' : ''}">
                     <a href="${escapeHtml(viewUrl)}" target="_blank" class="btn-act-view"><i class="fas fa-eye"></i> ดูไฟล์</a>
                     <a href="${escapeHtml(dlUrl)}" target="_blank" class="btn-act-download"><i class="fas fa-download"></i> ดาวน์โหลด</a>
-                    <button type="button" class="btn-act-edit" onclick="editHistoryItem('${encodedId}')"><i class="fas fa-pen"></i> แก้ไข</button>
+                    ${editBtnHtml}
                     <button type="button" class="btn-act-delete" onclick="deleteHistoryItem('${encodedId}')"><i class="fas fa-trash"></i> ลบ</button>
                 </div>`;
 
@@ -1245,6 +1342,15 @@
         const item = allRecords.find(r => r.fileId === fileId);
         if (!item) return;
 
+        if (item.status === "พิจารณาแล้ว") {
+            Swal.fire({
+                icon: 'info',
+                title: 'ไม่สามารถแก้ไขได้',
+                text: 'รายการนี้พิจารณาแล้ว ไม่สามารถแก้ไขได้ค่ะ หากต้องการส่งใหม่กรุณาเสนอใหม่อีกครั้งค่ะ'
+            });
+            return;
+        }
+
         const { value: formValues } = await Swal.fire({
             title: 'แก้ไขข้อมูลการเสนอเซ็น',
             customClass: {
@@ -1263,9 +1369,13 @@
                     <label class="form-label small fw-bold">เรื่อง</label>
                     <input id="swalEditTitle" class="form-control" value="${escapeHtml(item.title)}">
                 </div>
-                <div class="text-start">
+                <div class="text-start mb-2">
                     <label class="form-label small fw-bold">หมายเหตุผู้เสนอ</label>
                     <input id="swalEditRemarks" class="form-control" value="${escapeHtml(item.remarks || '-')}">
+                </div>
+                <div class="text-start">
+                    <label class="form-label small fw-bold">เปลี่ยนไฟล์เสนอเซ็นใหม่ (เฉพาะ PDF ไม่เกิน 50 MB - ไม่เลือกจะใช้ไฟล์เดิม)</label>
+                    <input id="swalEditFile" type="file" class="form-control" accept=".pdf">
                 </div>
             `,
             focusConfirm: false,
@@ -1273,41 +1383,71 @@
             confirmButtonText: 'บันทึกการแก้ไข',
             cancelButtonText: 'ยกเลิก',
             preConfirm: () => {
+                const fileInputEl = document.getElementById('swalEditFile');
+                const newFile = fileInputEl && fileInputEl.files ? fileInputEl.files[0] : null;
+                if (newFile && newFile.size > 50 * 1024 * 1024) {
+                    Swal.showValidationMessage('รองรับไฟล์ขนาดไม่เกิน 50 MB ค่ะ');
+                    return false;
+                }
                 return {
                     date: document.getElementById('swalEditDate').value.trim(),
                     title: document.getElementById('swalEditTitle').value.trim(),
-                    remarks: document.getElementById('swalEditRemarks').value.trim()
+                    remarks: document.getElementById('swalEditRemarks').value.trim(),
+                    newFile: newFile
                 };
             }
         });
 
         if (!formValues || !formValues.title) return;
 
-        loading.style.display = 'flex';
-        try {
-            const res = await fetch(WEB_APP_URL, {
-                method: 'POST',
-                mode: 'cors',
-                body: JSON.stringify({
+        const sendUpdateRequest = async (filePayload = null) => {
+            loading.style.display = 'flex';
+            try {
+                const body = {
                     action: 'updateDocument',
                     fileId: fileId,
                     date: formValues.date,
                     title: formValues.title,
                     remarks: formValues.remarks
-                })
-            });
-            const result = await res.json();
-            loading.style.display = 'none';
+                };
+                if (filePayload) {
+                    body.fileData = filePayload.fileData;
+                    body.fileName = filePayload.fileName;
+                    body.fileType = filePayload.fileType;
+                }
 
-            if (result.status === 'success') {
-                await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลเรียบร้อยแล้วค่ะ' });
-                await openHistoryView();
-            } else {
-                throw new Error(result.message || 'แก้ไขไม่สำเร็จ');
+                const res = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify(body)
+                });
+                const result = await res.json();
+                loading.style.display = 'none';
+
+                if (result.status === 'success') {
+                    await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลเรียบร้อยแล้วค่ะ' });
+                    await openHistoryView();
+                } else {
+                    throw new Error(result.message || 'แก้ไขไม่สำเร็จ');
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
             }
-        } catch (err) {
-            loading.style.display = 'none';
-            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
+        };
+
+        if (formValues.newFile) {
+            const reader = new FileReader();
+            reader.readAsDataURL(formValues.newFile);
+            reader.onload = async function () {
+                await sendUpdateRequest({
+                    fileData: reader.result.split(',')[1],
+                    fileName: formValues.newFile.name,
+                    fileType: formValues.newFile.type || 'application/pdf'
+                });
+            };
+        } else {
+            await sendUpdateRequest(null);
         }
     }
 
@@ -1393,10 +1533,13 @@
         const reviewedGroup = document.getElementById('reviewedActionsGroup');
         const noteBox = document.getElementById('directorNoteBox');
         const noteInput = document.getElementById('directorNoteInput');
+        const viewReviewedBtn = document.getElementById('viewReviewedPdfBtn');
 
         if (isReviewed) {
             pendingGroup.style.display = 'none';
             reviewedGroup.style.display = 'block';
+            viewReviewedBtn.href = doc.file || doc.downloadUrl || '#';
+            viewReviewedBtn.style.display = (doc.file || doc.downloadUrl) ? 'inline-flex' : 'none';
         } else {
             pendingGroup.style.display = 'block';
             reviewedGroup.style.display = 'none';
@@ -1510,7 +1653,7 @@
 
         if (!picked || !picked.file) return;
 
-        loading.style.display = 'flex';
+        setDirectorLoading(true);
         const reader = new FileReader();
         reader.readAsDataURL(picked.file);
         reader.onload = async function () {
@@ -1528,7 +1671,7 @@
                     })
                 });
                 const result = await response.json();
-                loading.style.display = 'none';
+                setDirectorLoading(false);
 
                 if (result.status === 'success') {
                     currentDoc.fileId = result.fileId;
@@ -1536,17 +1679,11 @@
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = picked.note;
                     showDocDetailView(currentDoc);
-
-                    await Swal.fire({
-                        icon: 'success',
-                        title: 'อัปโหลดทับเรียบร้อยแล้ว',
-                        text: 'อัปเดตไฟล์และเปลี่ยนสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้วค่ะ'
-                    });
                 } else {
                     throw new Error(result.message || 'อัปโหลดทับไม่สำเร็จ');
                 }
             } catch (err) {
-                loading.style.display = 'none';
+                setDirectorLoading(false);
                 Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
             }
         };
@@ -1555,19 +1692,7 @@
     async function reconsiderAndRestoreOriginal() {
         if (!currentDoc || !currentDoc.fileId) return;
 
-        const confirmRes = await Swal.fire({
-            icon: 'question',
-            title: 'พิจารณาใหม่และเรียกไฟล์ต้นฉบับ?',
-            text: 'ระบบจะเรียกไฟล์ต้นฉบับกลับมาเป็นไฟล์ปัจจุบัน และกลับสู่หน้าเกษียณ 3 ปุ่มค่ะ',
-            showCancelButton: true,
-            confirmButtonText: 'ยืนยันพิจารณาใหม่',
-            cancelButtonText: 'ยกเลิก',
-            confirmButtonColor: '#c2410c'
-        });
-
-        if (!confirmRes.isConfirmed) return;
-
-        loading.style.display = 'flex';
+        setDirectorLoading(true);
         try {
             const response = await fetch(WEB_APP_URL, {
                 method: 'POST',
@@ -1578,33 +1703,41 @@
                 })
             });
             const result = await response.json();
-            loading.style.display = 'none';
+            setDirectorLoading(false);
 
             if (result.status === 'success') {
                 currentDoc.fileId = result.fileId;
                 currentDoc.file = result.fileUrl;
                 currentDoc.status = 'รอพิจารณา';
                 showDocDetailView(currentDoc);
-
-                await Swal.fire({
-                    icon: 'success',
-                    title: 'เรียกไฟล์ต้นฉบับเรียบร้อยแล้ว',
-                    text: 'กลับสู่สถานะ "รอพิจารณา" พร้อมปุ่มเกษียณ / เพิ่มหมายเหตุ / เสร็จสิ้นแล้วค่ะ'
-                });
             } else {
                 throw new Error(result.message || 'เรียกไฟล์ต้นฉบับไม่สำเร็จ');
             }
         } catch (err) {
-            loading.style.display = 'none';
+            setDirectorLoading(false);
             Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
         }
+    }
+
+    function closeDirectorScreen() {
+        document.getElementById('closeHintText').style.display = 'block';
+        try {
+            window.close();
+        } catch (e) {}
+        setTimeout(() => {
+            try {
+                if (window.history.length > 1) {
+                    window.close();
+                }
+            } catch (e) {}
+        }, 120);
     }
 
     async function submitCompleteReview() {
         if (!currentDoc || !currentDoc.fileId) return;
 
         const noteValue = document.getElementById('directorNoteInput').value.trim();
-        loading.style.display = 'flex';
+        setDirectorLoading(true);
 
         try {
             const response = await fetch(WEB_APP_URL, {
@@ -1617,24 +1750,17 @@
                 })
             });
             const result = await response.json();
-            loading.style.display = 'none';
+            setDirectorLoading(false);
 
             if (result.status === 'success') {
                 currentDoc.status = 'พิจารณาแล้ว';
                 currentDoc.directorNote = noteValue;
-                showDocDetailView(currentDoc);
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'บันทึกเสร็จสิ้น',
-                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้ว สามารถกด "พิจารณาใหม่" ได้หากต้องการแก้ไขค่ะ',
-                    confirmButtonText: 'ตกลง'
-                });
+                closeDirectorScreen();
             } else {
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
             }
         } catch (err) {
-            loading.style.display = 'none';
+            setDirectorLoading(false);
             Swal.fire({
                 icon: 'error',
                 title: 'เกิดข้อผิดพลาด',
@@ -1813,9 +1939,9 @@
         if (docId) {
             hideAllSections();
             document.getElementById('docDetailSection').style.display = 'block';
-            loading.style.display = 'flex';
+            setDirectorLoading(true);
             loadSystemData(docId).finally(() => {
-                loading.style.display = 'none';
+                setDirectorLoading(false);
             });
         } else {
             openCreateView();
