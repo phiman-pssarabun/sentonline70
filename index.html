@@ -177,16 +177,78 @@
             border-radius: 14px;
             padding: 12px 14px;
             text-align: left;
-            font-size: 0.86rem;
-            line-height: 1.6;
+            font-size: 0.88rem;
+            line-height: 1.55;
             margin-bottom: 12px;
         }
 
         .confirm-summary-item {
-            padding: 3px 0;
+            padding: 5px 0;
             border-bottom: 1px dashed #e2e8f0;
+            word-break: break-word;
         }
         .confirm-summary-item:last-child { border-bottom: none; }
+
+        /* ปรับโมดอลยืนยันการเสนอเซ็นบนมือถือ */
+        .swal-confirm-popup {
+            border-radius: 22px !important;
+            padding: 18px 16px !important;
+        }
+
+        .swal-confirm-title {
+            font-size: 1.15rem !important;
+            font-weight: 700 !important;
+            color: var(--primary) !important;
+            padding: 0 0 6px 0 !important;
+        }
+
+        .swal-confirm-actions {
+            gap: 8px !important;
+            margin-top: 12px !important;
+        }
+
+        .swal-confirm-btn,
+        .swal-cancel-btn {
+            border-radius: 12px !important;
+            font-size: 0.9rem !important;
+            font-weight: 600 !important;
+            padding: 10px 14px !important;
+        }
+
+        @media (max-width: 768px) {
+            .swal-confirm-popup {
+                width: calc(100vw - 24px) !important;
+                max-width: 420px !important;
+                padding: 16px 12px !important;
+                border-radius: 18px !important;
+            }
+            .swal-confirm-title {
+                font-size: 1.02rem !important;
+            }
+            .confirm-summary-card {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+                line-height: 1.45;
+                border-radius: 12px;
+                margin-bottom: 10px;
+            }
+            .swal-confirm-popup .pdf-canvas-wrap {
+                max-height: 175px !important;
+                padding: 8px !important;
+                border-radius: 10px !important;
+            }
+            .swal-confirm-actions {
+                flex-direction: column-reverse !important;
+                width: 100% !important;
+            }
+            .swal-confirm-btn,
+            .swal-cancel-btn {
+                width: 100% !important;
+                margin: 0 !important;
+                font-size: 0.86rem !important;
+                padding: 10px 12px !important;
+            }
+        }
 
         .btn-submit {
             background: var(--main-gradient);
@@ -705,6 +767,9 @@
                 <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
                 </a>
+                <button type="button" id="uploadReplaceBtn" class="btn-original-file" onclick="uploadReplacementFile()">
+                    <i class="fas fa-upload"></i> อัปโหลดไฟล์ทับไฟล์เดิม
+                </button>
                 <button type="button" id="originalFileBtn" class="btn-original-file" style="display: none;" onclick="restoreOriginalFileForReview()">
                     <i class="fas fa-file-pdf"></i> เรียกไฟล์ต้นฉบับเพื่อแก้ไข / พิจารณาใหม่
                 </button>
@@ -1165,6 +1230,7 @@
         if (!doc) {
             document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
             document.getElementById('retirePdfBtn').style.display = 'none';
+            document.getElementById('uploadReplaceBtn').style.display = 'none';
             document.getElementById('originalFileBtn').style.display = 'none';
             document.getElementById('reconsiderBtn').style.display = 'none';
             document.getElementById('completeReviewBtn').disabled = true;
@@ -1185,6 +1251,7 @@
         renderDirectorNoteDisplay(doc.directorNote);
 
         const retireBtn = document.getElementById('retirePdfBtn');
+        const uploadReplaceBtn = document.getElementById('uploadReplaceBtn');
         const origBtn = document.getElementById('originalFileBtn');
         const reconsiderBtn = document.getElementById('reconsiderBtn');
 
@@ -1195,6 +1262,7 @@
             retireBtn.style.display = 'none';
         }
 
+        uploadReplaceBtn.style.display = doc.fileId ? 'inline-flex' : 'none';
         origBtn.style.display = (doc.origFileId || doc.file) ? 'inline-flex' : 'none';
         reconsiderBtn.style.display = isReviewed ? 'block' : 'none';
 
@@ -1212,6 +1280,96 @@
         if (isHidden) {
             document.getElementById('directorNoteInput').focus();
         }
+    }
+
+    async function uploadReplacementFile() {
+        if (!currentDoc || !currentDoc.fileId) return;
+
+        const currentNote = document.getElementById('directorNoteInput').value.trim() || currentDoc.directorNote || '';
+        const { value: picked } = await Swal.fire({
+            title: 'อัปโหลดไฟล์ทับไฟล์เดิม',
+            customClass: {
+                popup: 'swal-confirm-popup',
+                title: 'swal-confirm-title',
+                actions: 'swal-confirm-actions',
+                confirmButton: 'swal-confirm-btn',
+                cancelButton: 'swal-cancel-btn'
+            },
+            html: `
+                <div class="text-start mb-2">
+                    <label class="form-label small fw-bold">เลือกไฟล์ PDF ที่เกษียณแล้ว</label>
+                    <input id="swalReplaceFile" type="file" class="form-control" accept=".pdf">
+                </div>
+                <div class="text-start">
+                    <label class="form-label small fw-bold">หมายเหตุจาก ผอ. (ถ้ามี)</label>
+                    <textarea id="swalReplaceNote" class="form-control" rows="2" placeholder="พิมพ์ข้อความเพิ่มเติม...">${escapeHtml(currentNote)}</textarea>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'อัปโหลดทับและบันทึก',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#1a5276',
+            preConfirm: () => {
+                const fileInputEl = document.getElementById('swalReplaceFile');
+                const file = fileInputEl && fileInputEl.files ? fileInputEl.files[0] : null;
+                if (!file) {
+                    Swal.showValidationMessage('กรุณาเลือกไฟล์ PDF ก่อนค่ะ');
+                    return false;
+                }
+                if (file.size > 50 * 1024 * 1024) {
+                    Swal.showValidationMessage('รองรับไฟล์ขนาดไม่เกิน 50 MB ค่ะ');
+                    return false;
+                }
+                return {
+                    file: file,
+                    note: document.getElementById('swalReplaceNote').value.trim()
+                };
+            }
+        });
+
+        if (!picked || !picked.file) return;
+
+        loading.style.display = 'flex';
+        const reader = new FileReader();
+        reader.readAsDataURL(picked.file);
+        reader.onload = async function () {
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        action: 'replaceReviewedFile',
+                        fileId: currentDoc.fileId,
+                        directorNote: picked.note,
+                        fileData: reader.result.split(',')[1],
+                        fileName: picked.file.name,
+                        fileType: picked.file.type || 'application/pdf'
+                    })
+                });
+                const result = await response.json();
+                loading.style.display = 'none';
+
+                if (result.status === 'success') {
+                    currentDoc.fileId = result.fileId;
+                    currentDoc.file = result.fileUrl;
+                    currentDoc.status = 'พิจารณาแล้ว';
+                    currentDoc.directorNote = picked.note;
+                    document.getElementById('directorNoteInput').value = picked.note;
+                    showDocDetailView(currentDoc);
+
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'อัปโหลดทับเรียบร้อยแล้ว',
+                        text: 'อัปเดตไฟล์และเปลี่ยนสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้วค่ะ'
+                    });
+                } else {
+                    throw new Error(result.message || 'อัปโหลดทับไม่สำเร็จ');
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
+            }
+        };
     }
 
     async function restoreOriginalFileForReview() {
@@ -1360,6 +1518,13 @@
 
         const confirmRes = await Swal.fire({
             title: 'ยืนยันการเสนอเซ็นหนังสือ',
+            customClass: {
+                popup: 'swal-confirm-popup',
+                title: 'swal-confirm-title',
+                actions: 'swal-confirm-actions',
+                confirmButton: 'swal-confirm-btn',
+                cancelButton: 'swal-cancel-btn'
+            },
             html: `
                 <div class="confirm-summary-card">
                     <div class="confirm-summary-item"><strong>วันที่:</strong> ${escapeHtml(formattedDate)}</div>
