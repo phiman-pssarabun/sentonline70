@@ -640,6 +640,24 @@
         .detail-label { font-size: 0.88rem; color: #64748b; font-weight: 600; }
         .detail-val { font-size: 1.06rem; color: #0f172a; font-weight: 600; line-height: 1.5; }
 
+        .btn-view-pending-pdf {
+            background: #e0f2fe;
+            color: var(--primary) !important;
+            border: 2px solid #7dd3fc;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-weight: 700;
+            font-size: 1.02rem;
+            width: 100%;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            text-decoration: none;
+        }
+
         .btn-retire-pdf {
             background: var(--main-gradient);
             color: #ffffff !important;
@@ -768,7 +786,7 @@
                 font-size: 0.92rem;
                 border-radius: 13px;
             }
-            .btn-retire-pdf, .btn-view-reviewed {
+            .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed {
                 padding: 11px 10px;
                 font-size: 0.82rem;
                 gap: 6px;
@@ -980,8 +998,12 @@
 
             <div id="detailDirectorNoteDisplay" class="detail-note-text" style="display: none;"></div>
 
-            <!-- โซน 3 ปุ่มหลักตอนเข้าครั้งแรก / สถานะรอพิจารณา -->
+            <!-- โซนรอพิจารณา: ดูหนังสือ / เกษียณหนังสือ / เพิ่มหมายเหตุ / เสร็จสิ้น -->
             <div id="pendingActionsGroup" class="mt-3">
+                <a id="viewPendingPdfBtn" href="#" target="_blank" class="btn-view-pending-pdf">
+                    <i class="fas fa-eye"></i> ดูหนังสือ
+                </a>
+
                 <button type="button" id="retirePdfBtn" class="btn-retire-pdf" onclick="openRetireOptionsModal()">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
                 </button>
@@ -1594,16 +1616,20 @@
         const reviewedGroup = document.getElementById('reviewedActionsGroup');
         const noteBox = document.getElementById('directorNoteBox');
         const noteInput = document.getElementById('directorNoteInput');
+        const viewPendingBtn = document.getElementById('viewPendingPdfBtn');
         const viewReviewedBtn = document.getElementById('viewReviewedPdfBtn');
+        const docUrl = doc.file || doc.downloadUrl || '#';
 
         if (isReviewed) {
             pendingGroup.style.display = 'none';
             reviewedGroup.style.display = 'block';
-            viewReviewedBtn.href = doc.file || doc.downloadUrl || '#';
+            viewReviewedBtn.href = docUrl;
             viewReviewedBtn.style.display = (doc.file || doc.downloadUrl) ? 'inline-flex' : 'none';
         } else {
             pendingGroup.style.display = 'block';
             reviewedGroup.style.display = 'none';
+            viewPendingBtn.href = docUrl;
+            viewPendingBtn.style.display = (doc.file || doc.downloadUrl) ? 'inline-flex' : 'none';
             noteBox.style.display = 'none';
             noteInput.value = doc.directorNote || '';
             document.getElementById('completeReviewBtn').disabled = false;
