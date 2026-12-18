@@ -45,9 +45,7 @@
             display: none;
         }
 
-        .top-linear-progress.is-active {
-            display: block;
-        }
+        .top-linear-progress.is-active { display: block; }
 
         .top-linear-progress-bar {
             width: 42%;
@@ -72,9 +70,7 @@
             display: none;
         }
 
-        .detail-inline-progress.is-active {
-            display: block;
-        }
+        .detail-inline-progress.is-active { display: block; }
 
         .detail-inline-progress-bar {
             width: 45%;
@@ -234,87 +230,109 @@
         .confirm-summary-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 14px 16px;
+            border-radius: 12px;
+            padding: 10px 14px;
             text-align: left;
-            font-size: 0.92rem;
-            line-height: 1.6;
-            margin-bottom: 14px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            margin-bottom: 10px;
         }
 
         .confirm-summary-item {
-            padding: 6px 0;
+            display: flex;
+            gap: 8px;
+            padding: 4px 0;
             border-bottom: 1px dashed #e2e8f0;
             word-break: break-word;
         }
         .confirm-summary-item:last-child { border-bottom: none; }
+        .confirm-summary-item strong { flex-shrink: 0; color: #334155; }
 
+        /* โมดอล SweetAlert2 - มองเห็นครบในทีเดียวทั้งคอมและมือถือ */
         .swal-confirm-popup {
-            border-radius: 22px !important;
-            padding: 22px 24px !important;
+            border-radius: 20px !important;
+            padding: 18px 20px !important;
+            max-height: calc(100dvh - 24px) !important;
+            overflow-y: auto !important;
+            box-sizing: border-box !important;
         }
 
         .swal-confirm-title {
-            font-size: 1.25rem !important;
+            font-size: 1.18rem !important;
             font-weight: 700 !important;
             color: var(--primary) !important;
-            padding: 0 0 8px 0 !important;
+            padding: 0 0 6px 0 !important;
+        }
+
+        .swal-confirm-html {
+            margin: 6px 0 0 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
         }
 
         .swal-confirm-actions {
+            display: flex !important;
+            flex-direction: row-reverse !important;
+            justify-content: center !important;
             gap: 10px !important;
-            margin-top: 14px !important;
+            margin-top: 12px !important;
+            padding-bottom: 2px !important;
         }
 
         .swal-confirm-btn,
         .swal-cancel-btn {
             border-radius: 12px !important;
-            font-size: 0.96rem !important;
+            font-size: 0.92rem !important;
             font-weight: 600 !important;
-            padding: 11px 18px !important;
+            padding: 10px 16px !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
         }
 
         @media (min-width: 769px) {
             .swal-confirm-popup {
                 width: min(760px, calc(100vw - 48px)) !important;
-                max-width: 820px !important;
-                padding: 26px 30px !important;
+                max-width: 800px !important;
+                padding: 20px 24px !important;
             }
-            .swal-confirm-title { font-size: 1.4rem !important; }
-            .confirm-summary-card { font-size: 1rem; padding: 16px 20px; }
-            .swal-confirm-popup .pdf-canvas-wrap { max-height: 440px !important; }
+            .swal-confirm-title { font-size: 1.3rem !important; }
+            .confirm-summary-card { font-size: 0.92rem; padding: 12px 16px; }
+            .swal-confirm-popup .pdf-canvas-wrap {
+                max-height: 240px !important;
+                padding: 8px !important;
+            }
         }
 
         @media (max-width: 768px) {
             .swal-confirm-popup {
-                width: calc(100vw - 24px) !important;
-                max-width: 420px !important;
-                padding: 16px 12px !important;
-                border-radius: 18px !important;
+                width: calc(100vw - 20px) !important;
+                max-width: 440px !important;
+                padding: 14px 12px 16px 12px !important;
+                border-radius: 16px !important;
+                max-height: calc(100dvh - 20px - env(safe-area-inset-bottom, 0px)) !important;
             }
-            .swal-confirm-title { font-size: 1.02rem !important; }
+            .swal-confirm-title { font-size: 1rem !important; }
             .confirm-summary-card {
-                padding: 10px 12px;
-                font-size: 0.8rem;
-                line-height: 1.45;
-                border-radius: 12px;
-                margin-bottom: 10px;
+                padding: 8px 10px;
+                font-size: 0.78rem;
+                line-height: 1.38;
+                margin-bottom: 8px;
             }
+            .confirm-summary-item { padding: 3px 0; }
             .swal-confirm-popup .pdf-canvas-wrap {
-                max-height: 175px !important;
-                padding: 8px !important;
+                max-height: 135px !important;
+                padding: 6px !important;
                 border-radius: 10px !important;
             }
             .swal-confirm-actions {
-                flex-direction: column-reverse !important;
-                width: 100% !important;
+                gap: 8px !important;
+                margin-top: 10px !important;
             }
             .swal-confirm-btn,
             .swal-cancel-btn {
-                width: 100% !important;
-                margin: 0 !important;
-                font-size: 0.86rem !important;
-                padding: 10px 12px !important;
+                flex: 1 1 0 !important;
+                font-size: 0.82rem !important;
+                padding: 9px 10px !important;
             }
         }
 
@@ -1351,11 +1369,15 @@
             return;
         }
 
+        let editPdfBuffer = null;
+        let editPreviewUrl = '';
+
         const { value: formValues } = await Swal.fire({
             title: 'แก้ไขข้อมูลการเสนอเซ็น',
             customClass: {
                 popup: 'swal-confirm-popup',
                 title: 'swal-confirm-title',
+                htmlContainer: 'swal-confirm-html',
                 actions: 'swal-confirm-actions',
                 confirmButton: 'swal-confirm-btn',
                 cancelButton: 'swal-cancel-btn'
@@ -1373,15 +1395,54 @@
                     <label class="form-label small fw-bold">หมายเหตุผู้เสนอ</label>
                     <input id="swalEditRemarks" class="form-control" value="${escapeHtml(item.remarks || '-')}">
                 </div>
-                <div class="text-start">
+                <div class="text-start mb-2">
                     <label class="form-label small fw-bold">เปลี่ยนไฟล์เสนอเซ็นใหม่ (เฉพาะ PDF ไม่เกิน 50 MB - ไม่เลือกจะใช้ไฟล์เดิม)</label>
                     <input id="swalEditFile" type="file" class="form-control" accept=".pdf">
+                </div>
+                <div id="swalEditPreviewBox" class="pdf-preview-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-primary"><i class="fas fa-eye me-1"></i>พรีวิวไฟล์ PDF ใหม่</span>
+                        <a id="swalEditOpenTab" href="#" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.76rem;">เปิดเต็มจอ</a>
+                    </div>
+                    <div id="swalEditCanvasWrap" class="pdf-canvas-wrap"></div>
                 </div>
             `,
             focusConfirm: false,
             showCancelButton: true,
-            confirmButtonText: 'บันทึกการแก้ไข',
+            confirmButtonText: 'ยืนยันบันทึกการแก้ไข',
             cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#1a5276',
+            didOpen: () => {
+                const fileInputEl = document.getElementById('swalEditFile');
+                const previewBox = document.getElementById('swalEditPreviewBox');
+                const wrap = document.getElementById('swalEditCanvasWrap');
+                const openTab = document.getElementById('swalEditOpenTab');
+
+                fileInputEl.addEventListener('change', async () => {
+                    const f = fileInputEl.files && fileInputEl.files[0];
+                    if (!f) {
+                        previewBox.style.display = 'none';
+                        wrap.innerHTML = '';
+                        editPdfBuffer = null;
+                        return;
+                    }
+                    if (f.size > 50 * 1024 * 1024) {
+                        Swal.showValidationMessage('รองรับไฟล์ขนาดไม่เกิน 50 MB ค่ะ');
+                        previewBox.style.display = 'none';
+                        return;
+                    }
+                    if (editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+                    editPreviewUrl = URL.createObjectURL(f);
+                    openTab.href = editPreviewUrl;
+                    previewBox.style.display = 'block';
+                    editPdfBuffer = await f.arrayBuffer();
+                    const isMobile = window.innerWidth <= 768;
+                    await renderPdfToContainer(editPdfBuffer, wrap, isMobile ? 1 : 2);
+                });
+            },
+            willClose: () => {
+                if (editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+            },
             preConfirm: () => {
                 const fileInputEl = document.getElementById('swalEditFile');
                 const newFile = fileInputEl && fileInputEl.files ? fileInputEl.files[0] : null;
@@ -1425,7 +1486,7 @@
                 loading.style.display = 'none';
 
                 if (result.status === 'success') {
-                    await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลเรียบร้อยแล้วค่ะ' });
+                    await Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ', text: 'อัปเดตข้อมูลและไฟล์เรียบร้อยแล้วค่ะ' });
                     await openHistoryView();
                 } else {
                     throw new Error(result.message || 'แก้ไขไม่สำเร็จ');
@@ -1794,19 +1855,20 @@
             customClass: {
                 popup: 'swal-confirm-popup',
                 title: 'swal-confirm-title',
+                htmlContainer: 'swal-confirm-html',
                 actions: 'swal-confirm-actions',
                 confirmButton: 'swal-confirm-btn',
                 cancelButton: 'swal-cancel-btn'
             },
             html: `
                 <div class="confirm-summary-card">
-                    <div class="confirm-summary-item"><strong>วันที่:</strong> ${escapeHtml(formattedDate)}</div>
-                    <div class="confirm-summary-item"><strong>เรื่อง:</strong> ${escapeHtml(bookTitleVal)}</div>
-                    <div class="confirm-summary-item"><strong>ผู้เสนอเซ็น:</strong> ${escapeHtml(senderNameVal)}</div>
-                    <div class="confirm-summary-item"><strong>หมายเหตุ:</strong> ${escapeHtml(remarksVal)}</div>
-                    <div class="confirm-summary-item"><strong>ไฟล์แนบ:</strong> ${escapeHtml(file.name)}</div>
+                    <div class="confirm-summary-item"><strong>วันที่:</strong><span>${escapeHtml(formattedDate)}</span></div>
+                    <div class="confirm-summary-item"><strong>เรื่อง:</strong><span>${escapeHtml(bookTitleVal)}</span></div>
+                    <div class="confirm-summary-item"><strong>ผู้เสนอเซ็น:</strong><span>${escapeHtml(senderNameVal)}</span></div>
+                    <div class="confirm-summary-item"><strong>หมายเหตุ:</strong><span>${escapeHtml(remarksVal)}</span></div>
+                    <div class="confirm-summary-item"><strong>ไฟล์แนบ:</strong><span>${escapeHtml(file.name)}</span></div>
                 </div>
-                <div id="swalPdfCanvasWrap" class="pdf-canvas-wrap" style="max-height:220px;"></div>
+                <div id="swalPdfCanvasWrap" class="pdf-canvas-wrap"></div>
             `,
             showCancelButton: true,
             confirmButtonText: 'ยืนยันส่งเสนอเซ็น',
@@ -1816,7 +1878,8 @@
                 const wrap = document.getElementById('swalPdfCanvasWrap');
                 if (wrap) {
                     const buf = currentPdfArrayBuffer || await file.arrayBuffer();
-                    await renderPdfToContainer(buf, wrap, 2);
+                    const isMobile = window.innerWidth <= 768;
+                    await renderPdfToContainer(buf, wrap, isMobile ? 1 : 2);
                 }
             }
         });
