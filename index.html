@@ -32,7 +32,6 @@
             font-size: 0.96rem;
         }
 
-        /* แถบโหลดแบบเส้นวิ่งด้านบน */
         .top-linear-progress {
             position: fixed;
             top: 0;
@@ -248,7 +247,6 @@
         .confirm-summary-item:last-child { border-bottom: none; }
         .confirm-summary-item strong { flex-shrink: 0; color: #334155; }
 
-        /* โมดอล SweetAlert2 - คงปุ่มให้อยู่เหนือแถบเมนูด้านล่างเสมอ */
         .swal-confirm-container {
             align-items: center !important;
             padding: 12px 10px 86px 10px !important;
@@ -304,9 +302,7 @@
         }
 
         @media (min-width: 769px) {
-            .swal-confirm-container {
-                padding: 24px !important;
-            }
+            .swal-confirm-container { padding: 24px !important; }
             .swal-confirm-popup {
                 width: min(760px, calc(100vw - 48px)) !important;
                 max-width: 800px !important;
@@ -319,9 +315,7 @@
         }
 
         @media (max-width: 768px) {
-            .swal-confirm-container {
-                padding: 10px 10px 88px 10px !important;
-            }
+            .swal-confirm-container { padding: 10px 10px 88px 10px !important; }
             .swal-confirm-popup {
                 width: calc(100vw - 20px) !important;
                 max-width: 440px !important;
@@ -415,7 +409,6 @@
             filter: brightness(1.08);
         }
 
-        /* --- ส่วนประวัติและสถานะ --- */
         #historySection {
             display: none;
             width: 100%;
@@ -611,7 +604,6 @@
             box-shadow: 0 3px 10px rgba(0,0,0,0.03);
         }
 
-        /* --- หน้ารายละเอียดหนังสือสำหรับ ผอ. --- */
         #docDetailSection {
             display: none;
             max-width: 820px;
@@ -777,61 +769,18 @@
                 border-radius: 18px;
             }
             .pdf-canvas-wrap { max-height: 240px; }
-            .section-title {
-                font-size: 0.95rem;
-                padding: 6px 12px;
-                margin-bottom: 14px;
-            }
+            .section-title { font-size: 0.95rem; padding: 6px 12px; margin-bottom: 14px; }
             .form-label { font-size: 0.86rem; margin-bottom: 5px; }
-            .form-control, .form-select {
-                padding: 9px 12px;
-                font-size: 0.9rem;
-                border-radius: 11px;
-            }
-            .btn-top-history {
-                padding: 8px 13px;
-                font-size: 0.78rem;
-                gap: 6px;
-                border-radius: 12px;
-            }
-            .btn-submit, .btn-complete-review {
-                padding: 12px 12px;
-                font-size: 0.92rem;
-                border-radius: 13px;
-            }
-            .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed {
-                padding: 11px 10px;
-                font-size: 0.82rem;
-                gap: 6px;
-                border-radius: 13px;
-            }
-            .btn-add-note, .btn-reconsider {
-                padding: 10px 10px;
-                font-size: 0.82rem;
-                border-radius: 13px;
-            }
-            .history-topbar {
-                padding: 12px 14px;
-                border-radius: 16px;
-            }
-            .btn-back-create-app {
-                padding: 9px 14px;
-                font-size: 0.82rem;
-                border-radius: 12px;
-            }
-            .btn-refresh-history {
-                padding: 8px 12px;
-                font-size: 0.8rem;
-                border-radius: 12px;
-            }
-            .mobile-item-card {
-                padding: 13px 14px;
-                border-radius: 16px;
-            }
-            .mobile-item-card .fw-bold {
-                font-size: 0.92rem;
-                line-height: 1.45;
-            }
+            .form-control, .form-select { padding: 9px 12px; font-size: 0.9rem; border-radius: 11px; }
+            .btn-top-history { padding: 8px 13px; font-size: 0.78rem; gap: 6px; border-radius: 12px; }
+            .btn-submit, .btn-complete-review { padding: 12px 12px; font-size: 0.92rem; border-radius: 13px; }
+            .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed { padding: 11px 10px; font-size: 0.82rem; gap: 6px; border-radius: 13px; }
+            .btn-add-note, .btn-reconsider { padding: 10px 10px; font-size: 0.82rem; border-radius: 13px; }
+            .history-topbar { padding: 12px 14px; border-radius: 16px; }
+            .btn-back-create-app { padding: 9px 14px; font-size: 0.82rem; border-radius: 12px; }
+            .btn-refresh-history { padding: 8px 12px; font-size: 0.8rem; border-radius: 12px; }
+            .mobile-item-card { padding: 13px 14px; border-radius: 16px; }
+            .mobile-item-card .fw-bold { font-size: 0.92rem; line-height: 1.45; }
             .detail-heading { font-size: 0.96rem; }
             .status-badge { padding: 4px 9px; font-size: 0.72rem; }
             .detail-val { font-size: 0.9rem; }
@@ -917,7 +866,6 @@
                     <i class="fas fa-info-circle me-1"></i> รองรับไฟล์ขนาดไม่เกิน 50 MB
                 </div>
 
-                <!-- พรีวิวไฟล์ PDF ก่อนเสนอเซ็น -->
                 <div id="pdfPreviewBox" class="pdf-preview-box">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="small fw-bold text-primary"><i class="fas fa-eye me-1"></i>พรีวิวไฟล์ PDF ก่อนเสนอเซ็น</span>
@@ -954,7 +902,7 @@
         </div>
 
         <div id="noUserNotice" class="alert alert-warning rounded-4 text-center" style="display: none; font-size: 0.85rem;">
-            <i class="fas fa-user-circle me-1"></i> กำลังแสดงรายการหนังสือที่เสนอเซ็นทั้งหมด (หากเข้าสู่ระบบจากหน้าหลัก ระบบจะแสดงชื่อของคุณอัตโนมัติ)
+            <i class="fas fa-user-circle me-1"></i> ไม่พบข้อมูลผู้ใช้งานในระบบ กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณค่ะ
         </div>
 
         <div class="mobile-cards d-md-none" id="mobileCards"></div>
@@ -1088,12 +1036,45 @@
     let currentPage = 1;
     const rowsPerPage = 10;
     let currentUserName = '';
+    let currentUserRole = 'user';
     let currentDoc = null;
     let isDirectorMode = false;
     let previewObjectUrl = '';
     let currentPdfArrayBuffer = null;
     let isSyncingDirectorDoc = false;
     let lastDirectorSyncAt = 0;
+
+    function normalizePersonName(name) {
+        return String(name || '')
+            .replace(/^(นาย|นางสาว|นาง|ว่าที่ร้อยตรี|ว่าที่\s*ร\.ต\.|ร\.ต\.|ดร\.|ผศ\.|รศ\.|ศ\.)/g, '')
+            .replace(/[\s\.\-_/()]+/g, '')
+            .trim()
+            .toLowerCase();
+    }
+
+    function isLineInAppBrowser() {
+        const ua = navigator.userAgent || '';
+        return /Line\//i.test(ua) || /LIFF/i.test(ua);
+    }
+
+    function tryLaunchExternalBrowserFromLine() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const docId = urlParams.get('docId');
+        const forceExternal = urlParams.get('openExternalBrowser') === '1';
+        if (!docId || !forceExternal || !isLineInAppBrowser()) return false;
+
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('openExternalBrowser');
+        const targetUrl = cleanUrl.toString();
+
+        try {
+            const lineExtUrl = `https://line.me/R/url/${encodeURIComponent(targetUrl)}`;
+            window.location.replace(lineExtUrl);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
 
     function getOverwriteRetireKey(fileId) {
         return `ps_director_overwrite_${String(fileId || '').trim()}`;
@@ -1168,11 +1149,18 @@
             document.getElementById('userBadge').style.display = 'none';
             return;
         }
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryUser = (urlParams.get('user') || urlParams.get('userName') || '').trim();
+        if (queryUser) {
+            localStorage.setItem(STORAGE_NAME, queryUser);
+        }
+
         const name = (localStorage.getItem(STORAGE_NAME) || '').trim();
-        const role = localStorage.getItem(STORAGE_ROLE) || 'user';
+        const role = (localStorage.getItem(STORAGE_ROLE) || 'user').trim();
         const badge = document.getElementById('userBadge');
         const label = document.getElementById('displayUserName');
 
+        currentUserRole = role;
         if (name) {
             currentUserName = name;
             label.textContent = role === 'admin' ? `${name} (แอดมิน)` : name;
@@ -1292,8 +1280,10 @@
                     const name = (typeof member === 'object') ? member.userName : member;
                     option.value = name;
                     option.text = name;
-                    if (currentUserName && name === currentUserName) {
+                    if (currentUserName && normalizePersonName(name) === normalizePersonName(currentUserName)) {
                         option.selected = true;
+                        currentUserName = name;
+                        localStorage.setItem(STORAGE_NAME, name);
                     }
                     select.appendChild(option);
                 });
@@ -1338,28 +1328,32 @@
         window.scrollTo(0, 0);
 
         const noticeEl = document.getElementById('noUserNotice');
-        noticeEl.style.display = currentUserName ? 'none' : 'block';
-
         loading.style.display = 'flex';
         await loadSystemData();
         loading.style.display = 'none';
 
-        if (currentUserName) {
-            const cleanUser = currentUserName.replace(/^(นาย|นางสาว|นาง|ว่าที่ร้อยตรี|ดร\.)/g, "").replace(/\s+/g, "").trim();
-            const matched = allRecords.filter(r => {
-                const cleanRec = String(r.name || "").replace(/^(นาย|นางสาว|นาง|ว่าที่ร้อยตรี|ดร\.)/g, "").replace(/\s+/g, "").trim();
-                return cleanRec.includes(cleanUser) || cleanUser.includes(cleanRec);
-            });
-            filteredData = (matched.length > 0 ? matched : allRecords).slice().reverse();
-        } else {
+        const selectedSender = (document.getElementById('senderName').value || '').trim();
+        const activeUserName = currentUserName || selectedSender;
+
+        if (currentUserRole === 'admin') {
+            noticeEl.style.display = 'none';
             filteredData = allRecords.slice().reverse();
+        } else if (activeUserName) {
+            noticeEl.style.display = 'none';
+            const normUser = normalizePersonName(activeUserName);
+            filteredData = allRecords
+                .filter(r => normalizePersonName(r.name) === normUser)
+                .reverse();
+        } else {
+            noticeEl.style.display = 'block';
+            filteredData = [];
         }
 
         currentPage = 1;
-        displayHistoryData();
+        displayHistoryData(activeUserName);
     }
 
-    function displayHistoryData() {
+    function displayHistoryData(activeUserName = '') {
         const tableBody = document.getElementById('tableBody');
         const mobileCards = document.getElementById('mobileCards');
         tableBody.innerHTML = '';
@@ -1368,8 +1362,11 @@
         const items = filteredData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
 
         if (items.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">ยังไม่มีประวัติการเสนอเซ็น</td></tr>`;
-            mobileCards.innerHTML = `<div class="mobile-item-card text-center text-muted">ยังไม่มีประวัติการเสนอเซ็น</div>`;
+            const emptyMsg = activeUserName
+                ? `ยังไม่มีประวัติการเสนอเซ็นของ "${escapeHtml(activeUserName)}"`
+                : 'กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณ';
+            tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">${emptyMsg}</td></tr>`;
+            mobileCards.innerHTML = `<div class="mobile-item-card text-center text-muted">${emptyMsg}</div>`;
             document.getElementById('pageInfo').textContent = '1 / 1';
             return;
         }
@@ -1435,7 +1432,7 @@
         const nextPage = currentPage + dir;
         if (nextPage < 1 || nextPage > totalPages) return;
         currentPage = nextPage;
-        displayHistoryData();
+        displayHistoryData(currentUserName);
         window.scrollTo(0, 0);
     }
 
@@ -1907,7 +1904,6 @@
         setDirectorLoading(true);
 
         try {
-            // ถ้ามีหมายเหตุ ให้บันทึกหมายเหตุและเปลี่ยนสถานะเป็น "พิจารณาแล้ว" เพื่อให้คุณครูทราบว่าต้องแก้ไขอย่างไร
             if (noteValue) {
                 const res = await fetch(WEB_APP_URL, {
                     method: 'POST',
@@ -1933,7 +1929,6 @@
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
             }
 
-            // ถ้าเคยเริ่มเกษียณทับไฟล์เดิม ให้เช็กก่อนว่าไฟล์ถูกแก้ไขจริงหรือยัง
             if (hasDirectorOverwriteFlag(currentDoc.fileId) && currentDoc.status !== 'พิจารณาแล้ว') {
                 const checkRes = await fetch(WEB_APP_URL, {
                     method: 'POST',
@@ -1958,7 +1953,6 @@
                 setDirectorLoading(false);
             }
 
-            // ไม่มีการเกษียณและไม่มีหมายเหตุ -> ปิดหน้าต่างเงียบ ๆ โดยคงสถานะ "รอพิจารณา"
             closeDirectorScreen();
         } catch (err) {
             setDirectorLoading(false);
@@ -2022,7 +2016,6 @@
         syncCurrentDirectorDoc();
     });
 
-    // ส่งฟอร์มเสนอเซ็นหนังสือใหม่ (พรีวิวและยืนยันก่อนส่งจริง)
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const file = document.getElementById('fileInput').files[0];
@@ -2177,6 +2170,8 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+        if (tryLaunchExternalBrowserFromLine()) return;
+
         const urlParams = new URLSearchParams(window.location.search);
         const docId = urlParams.get('docId');
         isDirectorMode = Boolean(docId);
