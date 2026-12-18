@@ -64,10 +64,10 @@
         }
 
         @media (min-width: 768px) {
-            body { font-size: 1rem; }
-            .school-logo { height: 50px; }
-            .app-title { font-size: 1.65rem; }
-            .app-subtitle { font-size: 1.02rem; font-weight: 500; }
+            body { font-size: 1.04rem; }
+            .school-logo { height: 52px; }
+            .app-title { font-size: 1.78rem; }
+            .app-subtitle { font-size: 1.06rem; font-weight: 500; }
         }
 
         .main-container {
@@ -127,13 +127,13 @@
             border-radius: 0 10px 10px 0;
         }
 
-        .form-label { font-weight: 600; color: #475569; margin-bottom: 6px; font-size: 0.92rem; }
+        .form-label { font-weight: 600; color: #475569; margin-bottom: 6px; font-size: 0.94rem; }
 
         .form-control, .form-select {
             border-radius: 12px;
             padding: 11px 14px;
             border: 1px solid #cbd5e1;
-            font-size: 0.95rem;
+            font-size: 0.98rem;
             transition: all 0.2s;
         }
 
@@ -153,7 +153,7 @@
 
         .pdf-canvas-wrap {
             width: 100%;
-            max-height: 340px;
+            max-height: 360px;
             overflow-y: auto;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
@@ -175,44 +175,62 @@
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 12px 14px;
+            padding: 14px 16px;
             text-align: left;
-            font-size: 0.88rem;
-            line-height: 1.55;
-            margin-bottom: 12px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 14px;
         }
 
         .confirm-summary-item {
-            padding: 5px 0;
+            padding: 6px 0;
             border-bottom: 1px dashed #e2e8f0;
             word-break: break-word;
         }
         .confirm-summary-item:last-child { border-bottom: none; }
 
-        /* ปรับโมดอลยืนยันการเสนอเซ็นบนมือถือ */
+        /* โมดอล SweetAlert2 ขยายตามหน้าจอคอมและจัดสัดส่วนมือถือ */
         .swal-confirm-popup {
             border-radius: 22px !important;
-            padding: 18px 16px !important;
+            padding: 22px 24px !important;
         }
 
         .swal-confirm-title {
-            font-size: 1.15rem !important;
+            font-size: 1.25rem !important;
             font-weight: 700 !important;
             color: var(--primary) !important;
-            padding: 0 0 6px 0 !important;
+            padding: 0 0 8px 0 !important;
         }
 
         .swal-confirm-actions {
-            gap: 8px !important;
-            margin-top: 12px !important;
+            gap: 10px !important;
+            margin-top: 14px !important;
         }
 
         .swal-confirm-btn,
         .swal-cancel-btn {
             border-radius: 12px !important;
-            font-size: 0.9rem !important;
+            font-size: 0.96rem !important;
             font-weight: 600 !important;
-            padding: 10px 14px !important;
+            padding: 11px 18px !important;
+        }
+
+        @media (min-width: 769px) {
+            .swal-confirm-popup {
+                width: min(760px, calc(100vw - 48px)) !important;
+                max-width: 820px !important;
+                padding: 26px 30px !important;
+            }
+            .swal-confirm-title {
+                font-size: 1.4rem !important;
+            }
+            .confirm-summary-card {
+                font-size: 1rem;
+                padding: 16px 20px;
+            }
+            .swal-confirm-popup .pdf-canvas-wrap {
+                max-height: 440px !important;
+            }
         }
 
         @media (max-width: 768px) {
@@ -248,6 +266,53 @@
                 font-size: 0.86rem !important;
                 padding: 10px 12px !important;
             }
+        }
+
+        .retire-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .retire-choice-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .retire-choice-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 16px 14px;
+            text-align: left;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .retire-choice-btn:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            transform: translateY(-2px);
+        }
+
+        .retire-choice-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .retire-choice-desc {
+            font-size: 0.86rem;
+            color: #475569;
+            line-height: 1.45;
+            margin: 0;
         }
 
         .btn-submit {
@@ -313,7 +378,7 @@
         .status-badge {
             padding: 5px 12px;
             border-radius: 10px;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             font-weight: 700;
             display: inline-block;
             white-space: nowrap;
@@ -322,16 +387,16 @@
         .status-success { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
 
         .director-note-box {
-            margin-top: 6px;
-            padding: 7px 10px;
-            border-radius: 9px;
+            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
             background: #fef9c3;
             border-left: 3px solid #eab308;
             color: #713f12;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 500;
             text-align: left;
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
         .action-btn-group {
@@ -342,9 +407,7 @@
             justify-content: center;
         }
 
-        .desktop-table .action-btn-group {
-            gap: 8px;
-        }
+        .desktop-table .action-btn-group { gap: 8px; }
 
         .btn-act-download {
             background: var(--main-gradient);
@@ -402,14 +465,14 @@
         /* --- หน้ารายละเอียดหนังสือสำหรับ ผอ. --- */
         #docDetailSection {
             display: none;
-            max-width: 780px;
-            margin: 20px auto;
+            max-width: 820px;
+            margin: 24px auto;
         }
 
         .detail-card {
             background: #ffffff;
             border-radius: 22px;
-            padding: 24px 26px;
+            padding: 26px 30px;
             box-shadow: 0 12px 30px rgba(0,0,0,0.07);
             border-top: 6px solid var(--primary);
         }
@@ -419,11 +482,11 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .detail-heading {
-            font-size: 1.15rem;
+            font-size: 1.32rem;
             font-weight: 700;
             color: var(--primary);
             margin: 0;
@@ -431,15 +494,15 @@
         }
 
         .detail-row {
-            padding: 10px 0;
+            padding: 11px 0;
             border-bottom: 1px dashed #e2e8f0;
             display: flex;
             flex-direction: column;
             gap: 3px;
         }
         .detail-row:last-child { border-bottom: none; }
-        .detail-label { font-size: 0.82rem; color: #64748b; font-weight: 600; }
-        .detail-val { font-size: 0.98rem; color: #0f172a; font-weight: 600; line-height: 1.45; }
+        .detail-label { font-size: 0.88rem; color: #64748b; font-weight: 600; }
+        .detail-val { font-size: 1.06rem; color: #0f172a; font-weight: 600; line-height: 1.5; }
 
         .btn-retire-pdf {
             background: var(--main-gradient);
@@ -448,7 +511,7 @@
             border-radius: 14px;
             padding: 13px 18px;
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 1.02rem;
             width: 100%;
             white-space: nowrap;
             display: inline-flex;
@@ -459,32 +522,14 @@
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.22);
         }
 
-        .btn-original-file {
-            background: #e0f2fe;
-            color: var(--primary) !important;
-            border: 1px solid #7dd3fc;
-            border-radius: 13px;
-            padding: 10px 16px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            width: 100%;
-            margin-top: 10px;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-        }
-
         .btn-reconsider {
             background: #fff7ed;
             color: #c2410c;
             border: 2px solid #fdba74;
-            border-radius: 13px;
-            padding: 10px 16px;
+            border-radius: 14px;
+            padding: 13px 18px;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 1.02rem;
             width: 100%;
             margin-top: 10px;
             white-space: nowrap;
@@ -495,8 +540,8 @@
             color: var(--primary);
             border: 2px solid #cbd5e1;
             border-radius: 14px;
-            padding: 11px 16px;
-            font-size: 0.94rem;
+            padding: 12px 16px;
+            font-size: 1rem;
             font-weight: 700;
             width: 100%;
             margin-top: 12px;
@@ -510,7 +555,7 @@
             border-radius: 14px;
             padding: 13px 18px;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 1.04rem;
             width: 100%;
             margin-top: 12px;
             white-space: nowrap;
@@ -566,7 +611,7 @@
                 gap: 6px;
                 border-radius: 13px;
             }
-            .btn-add-note, .btn-original-file, .btn-reconsider {
+            .btn-add-note, .btn-reconsider {
                 padding: 10px 10px;
                 font-size: 0.82rem;
                 border-radius: 13px;
@@ -588,16 +633,9 @@
                 font-size: 0.92rem;
                 line-height: 1.45;
             }
-            .detail-heading {
-                font-size: 0.96rem;
-            }
-            .status-badge {
-                padding: 4px 9px;
-                font-size: 0.72rem;
-            }
-            .detail-val {
-                font-size: 0.9rem;
-            }
+            .detail-heading { font-size: 0.96rem; }
+            .status-badge { padding: 4px 9px; font-size: 0.72rem; }
+            .detail-val { font-size: 0.9rem; }
             .app-title { font-size: 1.25rem; }
             .app-subtitle { font-size: 0.76rem; }
         }
@@ -763,33 +801,32 @@
 
             <div id="detailDirectorNoteDisplay" class="director-note-box mt-2" style="display: none;"></div>
 
-            <div class="mt-3">
-                <a id="retirePdfBtn" href="#" target="_blank" class="btn-retire-pdf">
+            <!-- โซน 3 ปุ่มหลักตอนเข้าครั้งแรก / สถานะรอพิจารณา -->
+            <div id="pendingActionsGroup" class="mt-3">
+                <button type="button" id="retirePdfBtn" class="btn-retire-pdf" onclick="openRetireOptionsModal()">
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
-                </a>
-                <button type="button" id="uploadReplaceBtn" class="btn-original-file" onclick="uploadReplacementFile()">
-                    <i class="fas fa-upload"></i> อัปโหลดไฟล์ทับไฟล์เดิม
                 </button>
-                <button type="button" id="originalFileBtn" class="btn-original-file" style="display: none;" onclick="restoreOriginalFileForReview()">
-                    <i class="fas fa-file-pdf"></i> เรียกไฟล์ต้นฉบับเพื่อแก้ไข / พิจารณาใหม่
+
+                <button type="button" id="addNoteBtn" class="btn-add-note" onclick="toggleDirectorNoteBox()">
+                    <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
                 </button>
-                <button type="button" id="reconsiderBtn" class="btn-reconsider" style="display: none;" onclick="reopenReviewStatus()">
+
+                <div id="directorNoteBox" class="mt-3" style="display: none;">
+                    <label class="form-label text-primary">หมายเหตุเพิ่มเติม / ข้อสั่งการถึงผู้เสนอ</label>
+                    <textarea id="directorNoteInput" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งแก้ไขหรือข้อสั่งการเพิ่มเติม..."></textarea>
+                </div>
+
+                <button type="button" id="completeReviewBtn" class="btn-complete-review" onclick="submitCompleteReview()">
+                    <i class="fas fa-check-circle me-2"></i> เสร็จสิ้น
+                </button>
+            </div>
+
+            <!-- โซนหลังพิจารณาเรียบร้อยแล้ว -->
+            <div id="reviewedActionsGroup" class="mt-3" style="display: none;">
+                <button type="button" id="reconsiderBtn" class="btn-reconsider" onclick="reconsiderAndRestoreOriginal()">
                     <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
                 </button>
             </div>
-
-            <button type="button" class="btn-add-note" onclick="toggleDirectorNoteBox()">
-                <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
-            </button>
-
-            <div id="directorNoteBox" class="mt-3" style="display: none;">
-                <label class="form-label text-primary">หมายเหตุเพิ่มเติม / ข้อสั่งการถึงผู้เสนอ</label>
-                <textarea id="directorNoteInput" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งแก้ไขหรือข้อสั่งการเพิ่มเติม..."></textarea>
-            </div>
-
-            <button type="button" id="completeReviewBtn" class="btn-complete-review" onclick="submitCompleteReview()">
-                <i class="fas fa-check-circle me-2"></i> เสร็จสิ้น
-            </button>
         </div>
     </div>
 
@@ -1111,6 +1148,13 @@
 
         const { value: formValues } = await Swal.fire({
             title: 'แก้ไขข้อมูลการเสนอเซ็น',
+            customClass: {
+                popup: 'swal-confirm-popup',
+                title: 'swal-confirm-title',
+                actions: 'swal-confirm-actions',
+                confirmButton: 'swal-confirm-btn',
+                cancelButton: 'swal-cancel-btn'
+            },
             html: `
                 <div class="text-start mb-2">
                     <label class="form-label small fw-bold">วันที่เสนอเซ็น</label>
@@ -1229,15 +1273,11 @@
 
         if (!doc) {
             document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
-            document.getElementById('retirePdfBtn').style.display = 'none';
-            document.getElementById('uploadReplaceBtn').style.display = 'none';
-            document.getElementById('originalFileBtn').style.display = 'none';
-            document.getElementById('reconsiderBtn').style.display = 'none';
-            document.getElementById('completeReviewBtn').disabled = true;
+            document.getElementById('pendingActionsGroup').style.display = 'none';
+            document.getElementById('reviewedActionsGroup').style.display = 'none';
             return;
         }
 
-        document.getElementById('completeReviewBtn').disabled = false;
         const isReviewed = doc.status === "พิจารณาแล้ว";
         const badge = document.getElementById('detailStatusBadge');
         badge.className = `status-badge ${isReviewed ? 'status-success' : 'status-pending'}`;
@@ -1250,26 +1290,20 @@
 
         renderDirectorNoteDisplay(doc.directorNote);
 
-        const retireBtn = document.getElementById('retirePdfBtn');
-        const uploadReplaceBtn = document.getElementById('uploadReplaceBtn');
-        const origBtn = document.getElementById('originalFileBtn');
-        const reconsiderBtn = document.getElementById('reconsiderBtn');
+        const pendingGroup = document.getElementById('pendingActionsGroup');
+        const reviewedGroup = document.getElementById('reviewedActionsGroup');
+        const noteBox = document.getElementById('directorNoteBox');
+        const noteInput = document.getElementById('directorNoteInput');
 
-        if (doc.file) {
-            retireBtn.href = doc.file;
-            retireBtn.style.display = 'inline-flex';
+        if (isReviewed) {
+            pendingGroup.style.display = 'none';
+            reviewedGroup.style.display = 'block';
         } else {
-            retireBtn.style.display = 'none';
-        }
-
-        uploadReplaceBtn.style.display = doc.fileId ? 'inline-flex' : 'none';
-        origBtn.style.display = (doc.origFileId || doc.file) ? 'inline-flex' : 'none';
-        reconsiderBtn.style.display = isReviewed ? 'block' : 'none';
-
-        if (doc.directorNote) {
-            document.getElementById('directorNoteBox').style.display = 'block';
-            document.getElementById('directorNoteInput').value = doc.directorNote;
-            autoResizeTextarea(document.getElementById('directorNoteInput'));
+            pendingGroup.style.display = 'block';
+            reviewedGroup.style.display = 'none';
+            noteBox.style.display = 'none';
+            noteInput.value = doc.directorNote || '';
+            document.getElementById('completeReviewBtn').disabled = false;
         }
     }
 
@@ -1278,7 +1312,55 @@
         const isHidden = box.style.display === 'none';
         box.style.display = isHidden ? 'block' : 'none';
         if (isHidden) {
-            document.getElementById('directorNoteInput').focus();
+            const input = document.getElementById('directorNoteInput');
+            autoResizeTextarea(input);
+            input.focus();
+        }
+    }
+
+    async function openRetireOptionsModal() {
+        if (!currentDoc || !currentDoc.fileId) return;
+
+        let chosenMode = null;
+        await Swal.fire({
+            title: 'เลือกระบบเกษียณหนังสือ',
+            customClass: {
+                popup: 'swal-confirm-popup',
+                title: 'swal-confirm-title'
+            },
+            html: `
+                <div class="retire-choice-grid">
+                    <button type="button" class="retire-choice-btn" id="btnModeOverwrite">
+                        <div class="retire-choice-title"><i class="fas fa-file-pen"></i> เกษียณทับไฟล์เดิม</div>
+                        <p class="retire-choice-desc">เปิดไฟล์ปัจจุบันเพื่อแก้ไขหรือลงนามทับไฟล์เดิม แล้วกลับมาคลิก "เสร็จสิ้น"</p>
+                    </button>
+                    <button type="button" class="retire-choice-btn" id="btnModeUpload">
+                        <div class="retire-choice-title"><i class="fas fa-file-arrow-up"></i> อัปโหลดไฟล์เกษียณทับไฟล์เดิม</div>
+                        <p class="retire-choice-desc">แนบไฟล์ PDF ที่เกษียณแล้วเพื่อแทนที่ไฟล์ปัจจุบันและบันทึกเป็น "พิจารณาแล้ว"</p>
+                    </button>
+                </div>
+            `,
+            showConfirmButton: false,
+            showCancelButton: true,
+            cancelButtonText: 'ปิด',
+            didOpen: () => {
+                document.getElementById('btnModeOverwrite').addEventListener('click', () => {
+                    chosenMode = 'overwrite';
+                    Swal.close();
+                });
+                document.getElementById('btnModeUpload').addEventListener('click', () => {
+                    chosenMode = 'upload';
+                    Swal.close();
+                });
+            }
+        });
+
+        if (chosenMode === 'overwrite') {
+            if (currentDoc.file) {
+                window.open(currentDoc.file, '_blank');
+            }
+        } else if (chosenMode === 'upload') {
+            await uploadReplacementFile();
         }
     }
 
@@ -1287,7 +1369,7 @@
 
         const currentNote = document.getElementById('directorNoteInput').value.trim() || currentDoc.directorNote || '';
         const { value: picked } = await Swal.fire({
-            title: 'อัปโหลดไฟล์ทับไฟล์เดิม',
+            title: 'อัปโหลดไฟล์เกษียณแล้วทับไฟล์เดิม',
             customClass: {
                 popup: 'swal-confirm-popup',
                 title: 'swal-confirm-title',
@@ -1296,12 +1378,12 @@
                 cancelButton: 'swal-cancel-btn'
             },
             html: `
-                <div class="text-start mb-2">
-                    <label class="form-label small fw-bold">เลือกไฟล์ PDF ที่เกษียณแล้ว</label>
+                <div class="text-start mb-3">
+                    <label class="form-label fw-bold">เลือกไฟล์ PDF ที่เกษียณแล้ว</label>
                     <input id="swalReplaceFile" type="file" class="form-control" accept=".pdf">
                 </div>
                 <div class="text-start">
-                    <label class="form-label small fw-bold">หมายเหตุจาก ผอ. (ถ้ามี)</label>
+                    <label class="form-label fw-bold">หมายเหตุจาก ผอ. (ถ้ามี)</label>
                     <textarea id="swalReplaceNote" class="form-control" rows="2" placeholder="พิมพ์ข้อความเพิ่มเติม...">${escapeHtml(currentNote)}</textarea>
                 </div>
             `,
@@ -1354,7 +1436,6 @@
                     currentDoc.file = result.fileUrl;
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = picked.note;
-                    document.getElementById('directorNoteInput').value = picked.note;
                     showDocDetailView(currentDoc);
 
                     await Swal.fire({
@@ -1372,16 +1453,17 @@
         };
     }
 
-    async function restoreOriginalFileForReview() {
+    async function reconsiderAndRestoreOriginal() {
         if (!currentDoc || !currentDoc.fileId) return;
 
         const confirmRes = await Swal.fire({
             icon: 'question',
-            title: 'เรียกไฟล์ต้นฉบับเพื่อพิจารณาใหม่?',
-            text: 'ระบบจะดึงไฟล์ต้นฉบับกลับมาเป็นไฟล์ปัจจุบันและเปลี่ยนสถานะเป็น "รอพิจารณา" ค่ะ',
+            title: 'พิจารณาใหม่และเรียกไฟล์ต้นฉบับ?',
+            text: 'ระบบจะเรียกไฟล์ต้นฉบับกลับมาเป็นไฟล์ปัจจุบัน และกลับสู่หน้าเกษียณ 3 ปุ่มค่ะ',
             showCancelButton: true,
-            confirmButtonText: 'ยืนยันเรียกไฟล์ต้นฉบับ',
-            cancelButtonText: 'ยกเลิก'
+            confirmButtonText: 'ยืนยันพิจารณาใหม่',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#c2410c'
         });
 
         if (!confirmRes.isConfirmed) return;
@@ -1408,42 +1490,10 @@
                 await Swal.fire({
                     icon: 'success',
                     title: 'เรียกไฟล์ต้นฉบับเรียบร้อยแล้ว',
-                    text: 'กดปุ่ม "เกษียณหนังสือ" เพื่อเปิดไฟล์ต้นฉบับและลงนาม/แก้ไขใหม่ได้เลยค่ะ'
+                    text: 'กลับสู่สถานะ "รอพิจารณา" พร้อมปุ่มเกษียณ / เพิ่มหมายเหตุ / เสร็จสิ้นแล้วค่ะ'
                 });
             } else {
                 throw new Error(result.message || 'เรียกไฟล์ต้นฉบับไม่สำเร็จ');
-            }
-        } catch (err) {
-            loading.style.display = 'none';
-            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
-        }
-    }
-
-    async function reopenReviewStatus() {
-        if (!currentDoc || !currentDoc.fileId) return;
-        loading.style.display = 'flex';
-        try {
-            const response = await fetch(WEB_APP_URL, {
-                method: 'POST',
-                mode: 'cors',
-                body: JSON.stringify({
-                    action: 'reopenReview',
-                    fileId: currentDoc.fileId
-                })
-            });
-            const result = await response.json();
-            loading.style.display = 'none';
-
-            if (result.status === 'success') {
-                currentDoc.status = 'รอพิจารณา';
-                showDocDetailView(currentDoc);
-                Swal.fire({
-                    icon: 'info',
-                    title: 'เปิดพิจารณาใหม่แล้ว',
-                    text: 'สามารถเปิดไฟล์เพื่อแก้ไขและกดเสร็จสิ้นใหม่อีกครั้งได้เลยค่ะ'
-                });
-            } else {
-                throw new Error(result.message || 'เปลี่ยนสถานะไม่สำเร็จ');
             }
         } catch (err) {
             loading.style.display = 'none';
@@ -1478,10 +1528,8 @@
                 Swal.fire({
                     icon: 'success',
                     title: 'บันทึกเสร็จสิ้น',
-                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้ว สามารถปิดหน้าจอได้เลยค่ะ',
+                    text: 'อัปเดตสถานะเป็น "พิจารณาแล้ว" เรียบร้อยแล้ว สามารถกด "พิจารณาใหม่" ได้หากต้องการแก้ไขค่ะ',
                     confirmButtonText: 'ตกลง'
-                }).then(() => {
-                    showDocDetailView(currentDoc);
                 });
             } else {
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
