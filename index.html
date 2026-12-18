@@ -1094,6 +1094,33 @@
     let isSyncingDirectorDoc = false;
     let lastDirectorSyncAt = 0;
 
+    function getOverwriteRetireKey(fileId) {
+        return `ps_director_overwrite_${String(fileId || '').trim()}`;
+    }
+
+    function setDirectorOverwriteFlag(fileId) {
+        if (!fileId) return;
+        try {
+            sessionStorage.setItem(getOverwriteRetireKey(fileId), '1');
+        } catch (e) {}
+    }
+
+    function hasDirectorOverwriteFlag(fileId) {
+        if (!fileId) return false;
+        try {
+            return sessionStorage.getItem(getOverwriteRetireKey(fileId)) === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function clearDirectorOverwriteFlag(fileId) {
+        if (!fileId) return;
+        try {
+            sessionStorage.removeItem(getOverwriteRetireKey(fileId));
+        } catch (e) {}
+    }
+
     const SWAL_MODAL_CLASSES = {
         container: 'swal-confirm-container',
         popup: 'swal-confirm-popup',
@@ -1537,6 +1564,7 @@
                 loading.style.display = 'none';
 
                 if (result.status === 'success') {
+                    clearDirectorOverwriteFlag(fileId);
                     const targetRec = allRecords.find(r => r.fileId === fileId);
                     if (targetRec) {
                         targetRec.date = formValues.date;
@@ -1604,6 +1632,7 @@
             loading.style.display = 'none';
 
             if (result.status === 'success') {
+                clearDirectorOverwriteFlag(fileId);
                 await Swal.fire({ icon: 'success', title: 'ลบรายการแล้ว', text: 'ลบข้อมูลเรียบร้อยแล้วค่ะ' });
                 await openHistoryView();
             } else {
@@ -1721,6 +1750,20 @@
         });
 
         if (chosenMode === 'overwrite') {
+            setDirectorOverwriteFlag(currentDoc.fileId);
+            setDirectorLoading(true);
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        action: 'beginOverwriteRetire',
+                        fileId: currentDoc.fileId
+                    })
+                });
+            } catch (e) {}
+            setDirectorLoading(false);
+
             if (currentDoc.file) {
                 window.open(appendCacheBust(currentDoc.file, Date.now()), '_blank');
             }
@@ -1791,8 +1834,10 @@
                 setDirectorLoading(false);
 
                 if (result.status === 'success') {
+                    clearDirectorOverwriteFlag(currentDoc.fileId);
                     currentDoc.fileId = result.fileId;
                     currentDoc.file = result.fileUrl;
+                    clearDirectorOverwriteFlag(currentDoc.fileId);
                     currentDoc.updatedAt = Date.now();
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = picked.note;
@@ -1824,8 +1869,10 @@
             setDirectorLoading(false);
 
             if (result.status === 'success') {
+                clearDirectorOverwriteFlag(currentDoc.fileId);
                 currentDoc.fileId = result.fileId;
                 currentDoc.file = result.fileUrl;
+                clearDirectorOverwriteFlag(currentDoc.fileId);
                 currentDoc.updatedAt = Date.now();
                 currentDoc.status = 'รอพิจารณา';
                 showDocDetailView(currentDoc);
@@ -1859,25 +1906,67 @@
         setDirectorLoading(true);
 
         try {
-            const response = await fetch(WEB_APP_URL, {
-                method: 'POST',
-                mode: 'cors',
-                body: JSON.stringify({
-                    action: 'completeReview',
-                    fileId: currentDoc.fileId,
-                    directorNote: noteValue
-                })
-            });
-            const result = await response.json();
-            setDirectorLoading(false);
+            // ถ้ามีหมายเหตุ ให้บันทึกหมายเหตุและเปลี่ยนสถานะเป็น "พิจารณาแล้ว" เพื่อให้คุณครูทราบว่าต้องแก้ไขอย่างไร
+            if (noteValue) {
+                const res = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        action: 'completeReview',
+                        fileId: currentDoc.fileId,
+                        directorNote: noteValue
+                    })
+                });
+                const result = await res.json();
+                setDirectorLoading(false);
 
-            if (result.status === 'success') {
-                currentDoc.status = 'พิจารณาแล้ว';
-                currentDoc.directorNote = noteValue;
-                closeDirectorScreen();
-            } else {
+                if (result.status === 'success') {
+                    clearDirectorOverwriteFlag(currentDoc.fileId);
+                    currentDoc.status = 'พิจารณาแล้ว';
+                    currentDoc.directorNote = noteValue;
+                    closeDirectorScreen();
+                    return;
+                }
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
             }
+
+            // ถ้าเคยเริ่มเกษียณทับไฟล์เดิม ให้เช็กก่อนว่าไฟล์ถูกแก้ไขจริงหรือยัง
+            if (hasDirectorOverwriteFlag(currentDoc.fileId) && currentDoc.status !== 'พิจารณาแล้ว') {
+                const checkRes = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    body: JSON.stringify({
+                        action: 'confirmOverwriteRetire',
+                        fileId: currentDoc.fileId
+                    })
+                });
+                const checkResult = await checkRes.json();
+                setDirectorLoading(false);
+
+                if (checkResult.status === 'success' && checkResult.retired) {
+                    clearDirectorOverwriteFlag(currentDoc.fileId);
+                    currentDoc.status = 'พิจารณาแล้ว';
+                    closeDirectorScreen();
+                    return;
+                }
+            } else {
+                setDirectorLoading(false);
+            }
+
+            if (currentDoc.status === 'พิจารณาแล้ว') {
+                closeDirectorScreen();
+                return;
+            }
+
+            // ยังไม่มีการเกษียณทับไฟล์เดิม อัปโหลดไฟล์เกษียณ หรือกรอกหมายเหตุ -> คงสถานะ "รอพิจารณา"
+            await Swal.fire({
+                icon: 'info',
+                title: 'ยังไม่มีการเกษียณหนังสือ',
+                text: 'สถานะจะเปลี่ยนเป็น "พิจารณาแล้ว" เฉพาะเมื่อเกษียณทับไฟล์เดิม อัปโหลดไฟล์เกษียณ หรือกรอกหมายเหตุค่ะ ระบบจะปิดหน้าต่างโดยคงสถานะ "รอพิจารณา" ไว้',
+                confirmButtonText: 'รับทราบและปิด',
+                confirmButtonColor: '#1a5276'
+            });
+            closeDirectorScreen();
         } catch (err) {
             setDirectorLoading(false);
             Swal.fire({
@@ -1891,6 +1980,7 @@
     async function syncCurrentDirectorDoc() {
         if (!isDirectorMode || !currentDoc || !currentDoc.fileId) return;
         if (currentDoc.status === 'พิจารณาแล้ว') return;
+        if (!hasDirectorOverwriteFlag(currentDoc.fileId)) return;
         if (isSyncingDirectorDoc) return;
 
         const now = Date.now();
@@ -1901,16 +1991,19 @@
         setDirectorLoading(true);
 
         try {
+            const noteValue = document.getElementById('directorNoteInput').value.trim();
             const res = await fetch(WEB_APP_URL, {
                 method: 'POST',
                 mode: 'cors',
                 body: JSON.stringify({
-                    action: 'syncStatus',
-                    fileId: currentDoc.fileId
+                    action: 'confirmOverwriteRetire',
+                    fileId: currentDoc.fileId,
+                    directorNote: noteValue || undefined
                 })
             });
             const result = await res.json();
-            if (result.status === 'success' && result.statusText === 'พิจารณาแล้ว') {
+            if (result.status === 'success' && result.retired) {
+                clearDirectorOverwriteFlag(currentDoc.fileId);
                 currentDoc.status = 'พิจารณาแล้ว';
                 currentDoc.updatedAt = Date.now();
                 if (result.directorNote !== undefined) {
