@@ -842,6 +842,14 @@
             font-size: 0.8rem;
             color: #94a3b8;
         }
+
+        .admin-sender-meta {
+            margin-top: 4px;
+            font-size: 0.84rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
     </style>
 </head>
 <body>
@@ -1473,10 +1481,92 @@
                     <button type="button" class="btn-act-delete" onclick="deleteHistoryItem('${encodedId}')"><i class="fas fa-trash"></i> ลบ</button>
                 </div>`;
 
+            tableBody.in    function syncAdminTableHeader() {
+        const isAdmin = currentUserRole === 'admin';
+        const theadRow = document.querySelector('#historySection .desktop-table thead tr');
+        if (!theadRow) return;
+
+        if (isAdmin) {
+            theadRow.innerHTML = `
+                <th class="ps-4 col-date">วันที่</th>
+                <th>รายการหนังสือ</th>
+                <th class="col-sender">ผู้เสนอเซ็น</th>
+                <th class="col-status">สถานะ / หมายเหตุ ผอ.</th>
+                <th class="pe-4 col-actions">การจัดการ</th>
+            `;
+        } else {
+            theadRow.innerHTML = `
+                <th class="ps-4 col-date">วันที่</th>
+                <th>รายการหนังสือ</th>
+                <th class="col-status">สถานะ / หมายเหตุ ผอ.</th>
+                <th class="pe-4 col-actions">การจัดการ</th>
+            `;
+        }
+    }
+
+    function displayHistoryData(activeUserName = '') {
+        const isAdmin = currentUserRole === 'admin';
+        syncAdminTableHeader();
+
+        const tableBody = document.getElementById('tableBody');
+        const mobileCards = document.getElementById('mobileCards');
+        tableBody.innerHTML = '';
+        mobileCards.innerHTML = '';
+
+        const items = filteredData.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+        const colCount = isAdmin ? 5 : 4;
+
+        if (items.length === 0) {
+            const emptyMsg = activeUserName
+                ? `ยังไม่มีประวัติการเสนอเซ็นของ "${escapeHtml(activeUserName)}"`
+                : 'กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณ';
+            tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center py-4 text-muted">${emptyMsg}</td></tr>`;
+            mobileCards.innerHTML = `<div class="mobile-item-card empty-history-msg" title="${escapeHtml(emptyMsg)}">${emptyMsg}</div>`;
+            document.getElementById('pageInfo').textContent = '1 / 1';
+            return;
+        }
+
+        items.forEach(item => {
+            const isReviewed = item.status === "พิจารณาแล้ว";
+            const sClass = isReviewed ? "status-success" : "status-pending";
+            const statusText = isReviewed ? "พิจารณาแล้ว" : "รอพิจารณา";
+            const displayDate = formatDateThai(item.date);
+            const senderName = String(item.name || '-').trim() || '-';
+            const noteText = String(item.directorNote || "").trim();
+            const noteHtml = noteText
+                ? `<div class="director-note-text">หมายเหตุ ผอ.: ${escapeHtml(noteText)}</div>`
+                : '';
+
+            const versionTag = item.updatedAt || item.fileId || Date.now();
+            const viewUrl = appendCacheBust(item.file || item.downloadUrl || '#', versionTag);
+            const dlUrl = appendCacheBust(item.downloadUrl || item.file || '#', versionTag);
+            const encodedId = encodeURIComponent(item.fileId || '');
+
+            const editBtnHtml = isReviewed
+                ? ''
+                : `<button type="button" class="btn-act-edit" onclick="editHistoryItem('${encodedId}')"><i class="fas fa-pen"></i> แก้ไข</button>`;
+
+            const actionHtml = `
+                <div class="action-btn-group ${isReviewed ? 'single-col-last' : ''}">
+                    <a href="${escapeHtml(viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn-act-view"><i class="fas fa-eye"></i> ดูไฟล์</a>
+                    <a href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener noreferrer" class="btn-act-download"><i class="fas fa-download"></i> ดาวน์โหลด</a>
+                    ${editBtnHtml}
+                    <button type="button" class="btn-act-delete" onclick="deleteHistoryItem('${encodedId}')"><i class="fas fa-trash"></i> ลบ</button>
+                </div>`;
+
+            const senderColHtml = isAdmin
+                ? `<td class="text-nowrap">${escapeHtml(senderName)}</td>`
+                : '';
+
+            const mobileSenderHtml = isAdmin
+                ? `<div class="admin-sender-meta"><i class="fas fa-user-tie me-1"></i>ผู้เสนอเซ็น: ${escapeHtml(senderName)}</div>`
+                : '';
+
             tableBody.innerHTML += `
                 <tr>
                     <td class="ps-4 col-date">${escapeHtml(displayDate)}</td>
                     <td class="fw-bold text-wrap">${escapeHtml(item.title)}</td>
+                    ${senderColHtml}
                     <td class="col-status">
                         <span class="status-badge ${sClass}">${statusText}</span>
                         ${noteHtml}
@@ -1491,6 +1581,7 @@
                         <span class="status-badge ${sClass}">${statusText}</span>
                     </div>
                     <div class="fw-bold mb-1">${escapeHtml(item.title)}</div>
+                    ${mobileSenderHtml}
                     ${noteHtml}
                     <div class="mt-3">${actionHtml}</div>
                 </div>`;
@@ -1501,6 +1592,7 @@
         document.getElementById('prevBtn').disabled = currentPage <= 1;
         document.getElementById('nextBtn').disabled = currentPage >= totalPages;
     }
+
 
     function changePage(dir) {
         const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
