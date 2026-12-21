@@ -110,10 +110,10 @@
         }
 
         @media (min-width: 768px) {
-            body { font-size: 1.04rem; }
-            .school-logo { height: 52px; }
-            .app-title { font-size: 1.78rem; }
-            .app-subtitle { font-size: 1.06rem; font-weight: 500; }
+            body { font-size: 1.1rem; }
+            .school-logo { height: 56px; }
+            .app-title { font-size: 1.95rem; }
+            .app-subtitle { font-size: 1.14rem; font-weight: 500; }
         }
 
         .main-container {
@@ -138,8 +138,24 @@
             box-shadow: 0 12px 30px rgba(0,0,0,0.07);
         }
 
+        @media (min-width: 768px) {
+            .form-card .section-title { font-size: 1.22rem; padding: 9px 16px; }
+            .form-card .form-label { font-size: 1.06rem; margin-bottom: 8px; }
+            .form-card .form-control,
+            .form-card .form-select,
+            .form-card .input-group-text { font-size: 1.08rem; padding: 12px 16px; }
+            .form-card .btn-top-history { font-size: 0.96rem; padding: 11px 18px; }
+            .form-card .btn-submit { font-size: 1.18rem; padding: 16px; }
+        }
+
         @media (min-width: 1280px) {
-            .form-card { max-width: 1000px; padding: 30px 40px 36px 40px; }
+            .form-card { max-width: 1000px; padding: 32px 42px 38px 42px; }
+            .form-card .section-title { font-size: 1.28rem; }
+            .form-card .form-label { font-size: 1.12rem; }
+            .form-card .form-control,
+            .form-card .form-select,
+            .form-card .input-group-text { font-size: 1.14rem; }
+            .form-card .btn-submit { font-size: 1.24rem; }
         }
 
         .top-action-bar {
@@ -604,6 +620,17 @@
             box-shadow: 0 3px 10px rgba(0,0,0,0.03);
         }
 
+        .empty-history-msg {
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            font-size: clamp(0.72rem, 3.25vw, 0.94rem);
+            line-height: 1.5;
+            text-align: center;
+        }
+
         #docDetailSection {
             display: none;
             max-width: 820px;
@@ -725,6 +752,20 @@
             white-space: nowrap;
         }
 
+        .btn-check-overwrite {
+            background: #f0f9ff;
+            color: var(--primary);
+            border: 2px solid #7dd3fc;
+            border-radius: 14px;
+            padding: 11px 16px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 10px;
+            white-space: nowrap;
+            display: none;
+        }
+
         .btn-complete-review {
             background: linear-gradient(135deg, #15803d, #22c55e);
             color: #ffffff;
@@ -775,7 +816,7 @@
             .btn-top-history { padding: 8px 13px; font-size: 0.78rem; gap: 6px; border-radius: 12px; }
             .btn-submit, .btn-complete-review { padding: 12px 12px; font-size: 0.92rem; border-radius: 13px; }
             .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed { padding: 11px 10px; font-size: 0.82rem; gap: 6px; border-radius: 13px; }
-            .btn-add-note, .btn-reconsider { padding: 10px 10px; font-size: 0.82rem; border-radius: 13px; }
+            .btn-add-note, .btn-reconsider, .btn-check-overwrite { padding: 10px 10px; font-size: 0.82rem; border-radius: 13px; }
             .history-topbar { padding: 12px 14px; border-radius: 16px; }
             .btn-back-create-app { padding: 9px 14px; font-size: 0.82rem; border-radius: 12px; }
             .btn-refresh-history { padding: 8px 12px; font-size: 0.8rem; border-radius: 12px; }
@@ -851,7 +892,7 @@
                 <div class="input-group">
                     <span class="input-group-text bg-light text-primary"><i class="fas fa-user-tie"></i></span>
                     <select id="senderName" class="form-select" required>
-                        <option value="" disabled selected>🔄 กำลังโหลดรายชื่อจากระบบ...</option>
+                        <option value="" disabled selected>--- เลือกชื่อของคุณครู ---</option>
                     </select>
                 </div>
             </div>
@@ -968,6 +1009,10 @@
                     <i class="fas fa-pen-nib"></i> เกษียณหนังสือ
                 </button>
 
+                <button type="button" id="checkOverwriteBtn" class="btn-check-overwrite" onclick="syncCurrentDirectorDoc(true)">
+                    <i class="fas fa-rotate me-1"></i> ตรวจสอบสถานะการเขียนทับไฟล์
+                </button>
+
                 <button type="button" id="addNoteBtn" class="btn-add-note" onclick="toggleDirectorNoteBox()">
                     <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
                 </button>
@@ -1013,7 +1058,6 @@
     <p class="text-muted small mb-0">กรุณารอสักครู่...</p>
 </div>
 
-
 <script>
     if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1043,6 +1087,8 @@
     let currentPdfArrayBuffer = null;
     let isSyncingDirectorDoc = false;
     let lastDirectorSyncAt = 0;
+    let overwritePollTimer = null;
+    let overwritePollDeadline = 0;
 
     function normalizePersonName(name) {
         return String(name || '')
@@ -1101,6 +1147,35 @@
         try {
             sessionStorage.removeItem(getOverwriteRetireKey(fileId));
         } catch (e) {}
+    }
+
+    function stopOverwritePolling() {
+        if (overwritePollTimer) {
+            clearInterval(overwritePollTimer);
+            overwritePollTimer = null;
+        }
+        overwritePollDeadline = 0;
+    }
+
+    function startOverwritePolling(durationMs = 45000) {
+        if (!isDirectorMode || !currentDoc || !currentDoc.fileId) return;
+        if (currentDoc.status === 'พิจารณาแล้ว') return;
+        if (!hasDirectorOverwriteFlag(currentDoc.fileId)) return;
+
+        overwritePollDeadline = Math.max(overwritePollDeadline, Date.now() + durationMs);
+        if (overwritePollTimer) return;
+
+        overwritePollTimer = setInterval(async () => {
+            if (!isDirectorMode || !currentDoc || currentDoc.status === 'พิจารณาแล้ว' || !hasDirectorOverwriteFlag(currentDoc.fileId)) {
+                stopOverwritePolling();
+                return;
+            }
+            if (Date.now() > overwritePollDeadline) {
+                stopOverwritePolling();
+                return;
+            }
+            await syncCurrentDirectorDoc(false, true);
+        }, 2400);
     }
 
     const SWAL_MODAL_CLASSES = {
@@ -1366,7 +1441,7 @@
                 ? `ยังไม่มีประวัติการเสนอเซ็นของ "${escapeHtml(activeUserName)}"`
                 : 'กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณ';
             tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">${emptyMsg}</td></tr>`;
-            mobileCards.innerHTML = `<div class="mobile-item-card text-center text-muted">${emptyMsg}</div>`;
+            mobileCards.innerHTML = `<div class="mobile-item-card empty-history-msg" title="${escapeHtml(emptyMsg)}">${emptyMsg}</div>`;
             document.getElementById('pageInfo').textContent = '1 / 1';
             return;
         }
@@ -1660,6 +1735,7 @@
         window.scrollTo(0, 0);
 
         if (!doc) {
+            stopOverwritePolling();
             document.getElementById('detailTitle').textContent = 'ไม่พบข้อมูลหนังสือรายการนี้';
             document.getElementById('pendingActionsGroup').style.display = 'none';
             document.getElementById('reviewedActionsGroup').style.display = 'none';
@@ -1684,9 +1760,11 @@
         const noteInput = document.getElementById('directorNoteInput');
         const viewPendingBtn = document.getElementById('viewPendingPdfBtn');
         const viewReviewedBtn = document.getElementById('viewReviewedPdfBtn');
+        const checkOverwriteBtn = document.getElementById('checkOverwriteBtn');
         const docUrl = appendCacheBust(doc.file || doc.downloadUrl || '#', doc.updatedAt || doc.fileId || Date.now());
 
         if (isReviewed) {
+            stopOverwritePolling();
             pendingGroup.style.display = 'none';
             reviewedGroup.style.display = 'block';
             viewReviewedBtn.href = docUrl;
@@ -1699,6 +1777,10 @@
             noteBox.style.display = 'none';
             noteInput.value = doc.directorNote || '';
             document.getElementById('completeReviewBtn').disabled = false;
+            checkOverwriteBtn.style.display = hasDirectorOverwriteFlag(doc.fileId) ? 'inline-flex' : 'none';
+            if (hasDirectorOverwriteFlag(doc.fileId)) {
+                startOverwritePolling(45000);
+            }
         }
     }
 
@@ -1749,6 +1831,7 @@
 
         if (chosenMode === 'overwrite') {
             setDirectorOverwriteFlag(currentDoc.fileId);
+            document.getElementById('checkOverwriteBtn').style.display = 'inline-flex';
             setDirectorLoading(true);
             try {
                 await fetch(WEB_APP_URL, {
@@ -1762,6 +1845,7 @@
             } catch (e) {}
             setDirectorLoading(false);
 
+            startOverwritePolling(120000);
             if (currentDoc.file) {
                 window.open(appendCacheBust(currentDoc.file, Date.now()), '_blank');
             }
@@ -1833,6 +1917,7 @@
 
                 if (result.status === 'success') {
                     clearDirectorOverwriteFlag(currentDoc.fileId);
+                    stopOverwritePolling();
                     currentDoc.fileId = result.fileId;
                     currentDoc.file = result.fileUrl;
                     clearDirectorOverwriteFlag(currentDoc.fileId);
@@ -1868,6 +1953,7 @@
 
             if (result.status === 'success') {
                 clearDirectorOverwriteFlag(currentDoc.fileId);
+                stopOverwritePolling();
                 currentDoc.fileId = result.fileId;
                 currentDoc.file = result.fileUrl;
                 clearDirectorOverwriteFlag(currentDoc.fileId);
@@ -1884,6 +1970,7 @@
     }
 
     function closeDirectorScreen() {
+        stopOverwritePolling();
         document.getElementById('closeHintText').style.display = 'block';
         try {
             window.close();
@@ -1919,6 +2006,7 @@
 
                 if (result.status === 'success') {
                     clearDirectorOverwriteFlag(currentDoc.fileId);
+                    stopOverwritePolling();
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = noteValue;
                     currentDoc.updatedAt = Date.now();
@@ -1943,6 +2031,7 @@
 
                 if (checkResult.status === 'success' && checkResult.retired) {
                     clearDirectorOverwriteFlag(currentDoc.fileId);
+                    stopOverwritePolling();
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.updatedAt = Date.now();
                     showDocDetailView(currentDoc);
@@ -1964,18 +2053,18 @@
         }
     }
 
-    async function syncCurrentDirectorDoc() {
+    async function syncCurrentDirectorDoc(force = false, silent = false) {
         if (!isDirectorMode || !currentDoc || !currentDoc.fileId) return;
         if (currentDoc.status === 'พิจารณาแล้ว') return;
         if (!hasDirectorOverwriteFlag(currentDoc.fileId)) return;
         if (isSyncingDirectorDoc) return;
 
         const now = Date.now();
-        if (now - lastDirectorSyncAt < 2500) return;
+        if (!force && now - lastDirectorSyncAt < 1800) return;
 
         isSyncingDirectorDoc = true;
         lastDirectorSyncAt = now;
-        setDirectorLoading(true);
+        if (!silent) setDirectorLoading(true);
 
         try {
             const noteValue = document.getElementById('directorNoteInput').value.trim();
@@ -1991,6 +2080,7 @@
             const result = await res.json();
             if (result.status === 'success' && result.retired) {
                 clearDirectorOverwriteFlag(currentDoc.fileId);
+                stopOverwritePolling();
                 currentDoc.status = 'พิจารณาแล้ว';
                 currentDoc.updatedAt = Date.now();
                 if (result.directorNote !== undefined) {
@@ -2001,19 +2091,26 @@
         } catch (err) {
             console.error('syncCurrentDirectorDoc error:', err);
         } finally {
-            setDirectorLoading(false);
+            if (!silent) setDirectorLoading(false);
             isSyncingDirectorDoc = false;
         }
     }
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-            syncCurrentDirectorDoc();
+            startOverwritePolling(45000);
+            syncCurrentDirectorDoc(true, false);
         }
     });
 
     window.addEventListener('focus', () => {
-        syncCurrentDirectorDoc();
+        startOverwritePolling(45000);
+        syncCurrentDirectorDoc(true, false);
+    });
+
+    window.addEventListener('pageshow', () => {
+        startOverwritePolling(45000);
+        syncCurrentDirectorDoc(true, false);
     });
 
     form.addEventListener('submit', async (e) => {
@@ -2185,6 +2282,7 @@
             setDirectorLoading(true);
             loadSystemData(docId).finally(() => {
                 setDirectorLoading(false);
+                startOverwritePolling(45000);
             });
         } else {
             openCreateView();
