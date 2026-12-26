@@ -882,7 +882,7 @@
             width: 100%;
             margin-top: 10px;
             white-space: nowrap;
-            display: none;
+            display: none !important;
         }
 
         .btn-complete-review {
@@ -1169,6 +1169,10 @@
                     <i class="fas fa-rotate me-1"></i> ตรวจสอบสถานะการเขียนทับไฟล์
                 </button>
 
+                <button type="button" id="refreshDirectorDocBtn" class="btn-add-note" onclick="refreshDirectorDocView()">
+                    <i class="fas fa-rotate me-2"></i> รีเฟรชสถานะ
+                </button>
+
                 <button type="button" id="addNoteBtn" class="btn-add-note" onclick="toggleDirectorNoteBox()">
                     <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
                 </button>
@@ -1187,6 +1191,10 @@
                 <a id="viewReviewedPdfBtn" href="#" target="_blank" class="btn-view-reviewed">
                     <i class="fas fa-file-pdf"></i> ดูหนังสือพิจารณาแล้ว
                 </a>
+
+                <button type="button" id="refreshReviewedDocBtn" class="btn-add-note" onclick="refreshDirectorDocView()">
+                    <i class="fas fa-rotate me-2"></i> รีเฟรชสถานะ
+                </button>
 
                 <button type="button" id="reconsiderBtn" class="btn-reconsider" onclick="reconsiderAndRestoreOriginal()">
                     <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
@@ -1989,7 +1997,7 @@
         }
     }
 
-        function showDocDetailView(doc) {
+    function showDocDetailView(doc) {
         hideAllSections();
         document.getElementById('docDetailSection').style.display = 'block';
         window.scrollTo(0, 0);
@@ -2023,6 +2031,10 @@
         const checkOverwriteBtn = document.getElementById('checkOverwriteBtn');
         const docUrl = appendCacheBust(doc.file || doc.downloadUrl || '#', doc.updatedAt || doc.fileId || Date.now());
 
+        if (checkOverwriteBtn) {
+            checkOverwriteBtn.style.display = 'none';
+        }
+
         if (isReviewed) {
             stopOverwritePolling();
             pendingGroup.style.display = 'none';
@@ -2037,13 +2049,61 @@
             noteBox.style.display = 'none';
             noteInput.value = doc.directorNote || '';
             document.getElementById('completeReviewBtn').disabled = false;
-            checkOverwriteBtn.style.display = 'none';
             if (hasDirectorOverwriteFlag(doc.fileId)) {
                 startOverwritePolling(45000);
             }
         }
     }
 
+    async function syncAndRefreshDirectorDoc(fallbackPatch = null) {
+        if (!currentDoc || !currentDoc.fileId) return;
+        const targetId = (fallbackPatch && fallbackPatch.fileId) || currentDoc.fileId;
+        await loadSystemData(targetId);
+
+        if (fallbackPatch && currentDoc) {
+            if (fallbackPatch.fileId && !currentDoc.fileId) {
+                currentDoc.fileId = fallbackPatch.fileId;
+            }
+            if (fallbackPatch.file && !currentDoc.file) {
+                currentDoc.file = fallbackPatch.file;
+            }
+            if (fallbackPatch.status && currentDoc.status !== fallbackPatch.status) {
+                currentDoc.status = fallbackPatch.status;
+            }
+            if (fallbackPatch.directorNote !== undefined && !currentDoc.directorNote) {
+                currentDoc.directorNote = fallbackPatch.directorNote;
+            }
+            if (fallbackPatch.updatedAt) {
+                currentDoc.updatedAt = fallbackPatch.updatedAt;
+            }
+            showDocDetailView(currentDoc);
+        }
+
+        if (currentDoc && currentDoc.status === 'พิจารณาแล้ว') {
+            const latestUrl = appendCacheBust(
+                currentDoc.file || currentDoc.downloadUrl || '#',
+                currentDoc.updatedAt || currentDoc.fileId || Date.now()
+            );
+            const viewReviewedBtn = document.getElementById('viewReviewedPdfBtn');
+            if (viewReviewedBtn) {
+                viewReviewedBtn.href = latestUrl;
+                viewReviewedBtn.style.display = (currentDoc.file || currentDoc.downloadUrl) ? 'inline-flex' : 'none';
+            }
+        }
+    }
+
+    async function refreshDirectorDocView() {
+        if (!currentDoc || !currentDoc.fileId) return;
+        setDirectorLoading(true);
+        try {
+            await loadSystemData(currentDoc.fileId);
+            if (hasDirectorOverwriteFlag(currentDoc.fileId) && currentDoc && currentDoc.status !== 'พิจารณาแล้ว') {
+                await syncCurrentDirectorDoc(true, true);
+            }
+        } finally {
+            setDirectorLoading(false);
+        }
+    }
 
     function toggleDirectorNoteBox() {
         const box = document.getElementById('directorNoteBox');
@@ -2092,7 +2152,8 @@
 
         if (chosenMode === 'overwrite') {
             setDirectorOverwriteFlag(currentDoc.fileId);
-            document.getElementById('checkOverwriteBtn').style.display = 'inline-flex';
+            const checkBtn = document.getElementById('checkOverwriteBtn');
+            if (checkBtn) checkBtn.style.display = 'none';
             setDirectorLoading(true);
             try {
                 await fetch(WEB_APP_URL, {
@@ -2174,19 +2235,29 @@
                     })
                 });
                 const result = await response.json();
-                setDirectorLoading(false);
 
                 if (result.status === 'success') {
-                    clearDirectorOverwriteFlag(currentDoc.fileId);
+                    const prevId = currentDoc.fileId;
+                    clearDirectorOverwriteFlag(prevId);
                     stopOverwritePolling();
-                    currentDoc.fileId = result.fileId;
-                    currentDoc.file = result.fileUrl;
-                    clearDirectorOverwriteFlag(currentDoc.fileId);
-                    currentDoc.updatedAt = Date.now();
+                    const nextId = result.fileId || prevId;
+                    clearDirectorOverwriteFlag(nextId);
+                    const updatedAt = Date.now();
+                    currentDoc.fileId = nextId;
+                    if (result.fileUrl) currentDoc.file = result.fileUrl;
+                    currentDoc.updatedAt = updatedAt;
                     currentDoc.status = 'พิจารณาแล้ว';
                     currentDoc.directorNote = picked.note;
-                    showDocDetailView(currentDoc);
+                    await syncAndRefreshDirectorDoc({
+                        fileId: nextId,
+                        file: result.fileUrl || currentDoc.file,
+                        status: 'พิจารณาแล้ว',
+                        directorNote: picked.note,
+                        updatedAt
+                    });
+                    setDirectorLoading(false);
                 } else {
+                    setDirectorLoading(false);
                     throw new Error(result.message || 'อัปโหลดทับไม่สำเร็จ');
                 }
             } catch (err) {
@@ -2210,18 +2281,27 @@
                 })
             });
             const result = await response.json();
-            setDirectorLoading(false);
 
             if (result.status === 'success') {
-                clearDirectorOverwriteFlag(currentDoc.fileId);
+                const prevId = currentDoc.fileId;
+                clearDirectorOverwriteFlag(prevId);
                 stopOverwritePolling();
-                currentDoc.fileId = result.fileId;
-                currentDoc.file = result.fileUrl;
-                clearDirectorOverwriteFlag(currentDoc.fileId);
-                currentDoc.updatedAt = Date.now();
+                const nextId = result.fileId || prevId;
+                clearDirectorOverwriteFlag(nextId);
+                const updatedAt = Date.now();
+                currentDoc.fileId = nextId;
+                if (result.fileUrl) currentDoc.file = result.fileUrl;
+                currentDoc.updatedAt = updatedAt;
                 currentDoc.status = 'รอพิจารณา';
-                showDocDetailView(currentDoc);
+                await syncAndRefreshDirectorDoc({
+                    fileId: nextId,
+                    file: result.fileUrl || currentDoc.file,
+                    status: 'รอพิจารณา',
+                    updatedAt
+                });
+                setDirectorLoading(false);
             } else {
+                setDirectorLoading(false);
                 throw new Error(result.message || 'เรียกไฟล์ต้นฉบับไม่สำเร็จ');
             }
         } catch (err) {
@@ -2263,18 +2343,23 @@
                     })
                 });
                 const result = await res.json();
-                setDirectorLoading(false);
 
                 if (result.status === 'success') {
                     clearDirectorOverwriteFlag(currentDoc.fileId);
                     stopOverwritePolling();
-                    currentDoc.status = 'พิจารณาแล้ว';
-                    currentDoc.directorNote = noteValue;
-                    currentDoc.updatedAt = Date.now();
-                    showDocDetailView(currentDoc);
+                    const updatedAt = Date.now();
+                    await syncAndRefreshDirectorDoc({
+                        fileId: currentDoc.fileId,
+                        file: currentDoc.file,
+                        status: 'พิจารณาแล้ว',
+                        directorNote: noteValue,
+                        updatedAt
+                    });
+                    setDirectorLoading(false);
                     closeDirectorScreen();
                     return;
                 }
+                setDirectorLoading(false);
                 throw new Error(result.message || 'บันทึกไม่สำเร็จ');
             }
 
@@ -2288,21 +2373,28 @@
                     })
                 });
                 const checkResult = await checkRes.json();
-                setDirectorLoading(false);
 
                 if (checkResult.status === 'success' && checkResult.retired) {
-                    clearDirectorOverwriteFlag(currentDoc.fileId);
+                    const prevId = currentDoc.fileId;
+                    clearDirectorOverwriteFlag(prevId);
                     stopOverwritePolling();
-                    currentDoc.status = 'พิจารณาแล้ว';
-                    currentDoc.updatedAt = Date.now();
-                    showDocDetailView(currentDoc);
+                    const nextId = checkResult.fileId || prevId;
+                    clearDirectorOverwriteFlag(nextId);
+                    const updatedAt = Date.now();
+                    await syncAndRefreshDirectorDoc({
+                        fileId: nextId,
+                        file: checkResult.fileUrl || currentDoc.file,
+                        status: 'พิจารณาแล้ว',
+                        directorNote: checkResult.directorNote,
+                        updatedAt
+                    });
+                    setDirectorLoading(false);
                     closeDirectorScreen();
                     return;
                 }
-            } else {
-                setDirectorLoading(false);
             }
 
+            setDirectorLoading(false);
             closeDirectorScreen();
         } catch (err) {
             setDirectorLoading(false);
@@ -2340,14 +2432,19 @@
             });
             const result = await res.json();
             if (result.status === 'success' && result.retired) {
-                clearDirectorOverwriteFlag(currentDoc.fileId);
+                const prevId = currentDoc.fileId;
+                clearDirectorOverwriteFlag(prevId);
                 stopOverwritePolling();
-                currentDoc.status = 'พิจารณาแล้ว';
-                currentDoc.updatedAt = Date.now();
-                if (result.directorNote !== undefined) {
-                    currentDoc.directorNote = result.directorNote;
-                }
-                showDocDetailView(currentDoc);
+                const nextId = result.fileId || prevId;
+                clearDirectorOverwriteFlag(nextId);
+                const updatedAt = Date.now();
+                await syncAndRefreshDirectorDoc({
+                    fileId: nextId,
+                    file: result.fileUrl || currentDoc.file,
+                    status: 'พิจารณาแล้ว',
+                    directorNote: result.directorNote !== undefined ? result.directorNote : noteValue,
+                    updatedAt
+                });
             }
         } catch (err) {
             console.error('syncCurrentDirectorDoc error:', err);
