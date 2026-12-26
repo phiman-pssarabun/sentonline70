@@ -772,6 +772,33 @@
             margin-bottom: 16px;
         }
 
+        .detail-header-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-header-refresh {
+            background: #f8fafc;
+            color: var(--primary);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 5px 11px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header-refresh:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+        }
+
         .detail-heading {
             font-size: 1.32rem;
             font-weight: 700;
@@ -936,6 +963,9 @@
             .btn-submit, .btn-complete-review { padding: 12px 12px; font-size: 0.92rem; border-radius: 13px; }
             .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed { padding: 11px 10px; font-size: 0.82rem; gap: 6px; border-radius: 13px; }
             .btn-add-note, .btn-reconsider, .btn-check-overwrite { padding: 10px 10px; font-size: 0.82rem; border-radius: 13px; }
+            .detail-header-actions { gap: 6px; }
+            .btn-header-refresh { padding: 5px 8px; font-size: 0.74rem; border-radius: 9px; }
+            .btn-header-refresh-text { display: none; }
             .history-topbar { padding: 12px 14px; border-radius: 16px; }
             .history-search-bar { padding: 10px 12px; border-radius: 16px; gap: 8px; }
             .history-search-input { font-size: 0.88rem; padding: 8px 36px 8px 36px; }
@@ -1072,7 +1102,7 @@
                     type="search"
                     id="historySearchInput"
                     class="history-search-input"
-                    placeholder="ค้นหาเรื่อง วันที่ ผู้เสนอเซ็น หรือหมายเหตุ ผอ...."
+                    placeholder="ค้นหา..."
                     oninput="applyHistorySearchFilter()"
                     autocomplete="off"
                 >
@@ -1134,7 +1164,13 @@
 
             <div class="detail-header-row">
                 <h4 class="detail-heading"><i class="fas fa-file-contract me-2"></i>รายละเอียดหนังสือเสนอเซ็น</h4>
-                <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
+                <div class="detail-header-actions">
+                    <span id="detailStatusBadge" class="status-badge status-pending">รอพิจารณา</span>
+                    <button type="button" id="refreshDirectorDocBtn" class="btn-header-refresh" onclick="refreshDirectorDocView()" title="รีเฟรชสถานะ">
+                        <i class="fas fa-rotate"></i>
+                        <span class="btn-header-refresh-text">รีเฟรช</span>
+                    </button>
+                </div>
             </div>
 
             <div class="detail-row">
@@ -1169,10 +1205,6 @@
                     <i class="fas fa-rotate me-1"></i> ตรวจสอบสถานะการเขียนทับไฟล์
                 </button>
 
-                <button type="button" id="refreshDirectorDocBtn" class="btn-add-note" onclick="refreshDirectorDocView()">
-                    <i class="fas fa-rotate me-2"></i> รีเฟรชสถานะ
-                </button>
-
                 <button type="button" id="addNoteBtn" class="btn-add-note" onclick="toggleDirectorNoteBox()">
                     <i class="fas fa-comment-dots me-2"></i> เพิ่มหมายเหตุ
                 </button>
@@ -1191,10 +1223,6 @@
                 <a id="viewReviewedPdfBtn" href="#" target="_blank" class="btn-view-reviewed">
                     <i class="fas fa-file-pdf"></i> ดูหนังสือพิจารณาแล้ว
                 </a>
-
-                <button type="button" id="refreshReviewedDocBtn" class="btn-add-note" onclick="refreshDirectorDocView()">
-                    <i class="fas fa-rotate me-2"></i> รีเฟรชสถานะ
-                </button>
 
                 <button type="button" id="reconsiderBtn" class="btn-reconsider" onclick="reconsiderAndRestoreOriginal()">
                     <i class="fas fa-rotate-left me-1"></i> พิจารณาใหม่
