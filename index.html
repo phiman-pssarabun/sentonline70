@@ -1989,7 +1989,7 @@
         }
     }
 
-    function showDocDetailView(doc) {
+        function showDocDetailView(doc) {
         hideAllSections();
         document.getElementById('docDetailSection').style.display = 'block';
         window.scrollTo(0, 0);
@@ -2037,12 +2037,13 @@
             noteBox.style.display = 'none';
             noteInput.value = doc.directorNote || '';
             document.getElementById('completeReviewBtn').disabled = false;
-            checkOverwriteBtn.style.display = hasDirectorOverwriteFlag(doc.fileId) ? 'inline-flex' : 'none';
+            checkOverwriteBtn.style.display = 'none';
             if (hasDirectorOverwriteFlag(doc.fileId)) {
                 startOverwritePolling(45000);
             }
         }
     }
+
 
     function toggleDirectorNoteBox() {
         const box = document.getElementById('directorNoteBox');
