@@ -224,23 +224,49 @@
 
         .pdf-canvas-wrap {
             width: 100%;
-            max-height: 220px;
+            max-height: 360px;
             overflow-y: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
             padding: 8px;
             text-align: center;
         }
 
         .pdf-canvas-wrap canvas {
+            width: 100% !important;
             max-width: 100%;
             height: auto !important;
-            border-radius: 6px;
+            display: block;
+            margin: 0 auto 10px auto;
+            border-radius: 8px;
             background: #ffffff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            margin-bottom: 6px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
+        .pdf-canvas-wrap canvas:last-child { margin-bottom: 0; }
+
+        .pdf-preview-sheet {
+            width: 100%;
+            max-height: 46dvh;
+            overflow: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .pdf-preview-sheet canvas {
+            width: 100% !important;
+            max-width: 100%;
+            height: auto !important;
+            display: block;
+            margin: 0 auto 10px auto;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        .pdf-preview-sheet canvas:last-child { margin-bottom: 0; }
 
         .confirm-summary-card {
             background: #f8fafc;
@@ -320,14 +346,15 @@
         @media (min-width: 769px) {
             .swal-confirm-container { padding: 24px !important; }
             .swal-confirm-popup {
-                width: min(760px, calc(100vw - 48px)) !important;
-                max-width: 800px !important;
+                width: min(820px, calc(100vw - 48px)) !important;
+                max-width: 860px !important;
                 max-height: calc(100dvh - 48px) !important;
                 padding: 18px 22px !important;
             }
             .swal-confirm-title { font-size: 1.26rem !important; }
             .confirm-summary-card { font-size: 0.9rem; padding: 10px 14px; }
-            .swal-confirm-popup .pdf-canvas-wrap { max-height: 210px !important; }
+            .pdf-preview-sheet { max-height: 56vh; padding: 12px; }
+            .swal-confirm-popup .pdf-canvas-wrap { max-height: 440px !important; }
         }
 
         @media (max-width: 768px) {
@@ -346,10 +373,11 @@
                 line-height: 1.35;
                 margin-bottom: 6px;
             }
-            .swal-confirm-popup .pdf-canvas-wrap {
-                max-height: 112px !important;
-                padding: 5px !important;
-                border-radius: 9px !important;
+            .swal-confirm-popup .pdf-canvas-wrap,
+            .swal-confirm-popup .pdf-preview-sheet {
+                max-height: 42dvh !important;
+                padding: 6px !important;
+                border-radius: 10px !important;
             }
             .swal-confirm-btn,
             .swal-cancel-btn {
@@ -900,7 +928,7 @@
                 padding: 18px 14px 20px 14px;
                 border-radius: 18px;
             }
-            .pdf-canvas-wrap { max-height: 240px; }
+            .pdf-canvas-wrap { max-height: 300px; }
             .section-title { font-size: 0.95rem; padding: 6px 12px; margin-bottom: 14px; }
             .form-label { font-size: 0.86rem; margin-bottom: 5px; }
             .form-control, .form-select { padding: 9px 12px; font-size: 0.9rem; border-radius: 11px; }
@@ -1005,7 +1033,7 @@
                 <div id="pdfPreviewBox" class="pdf-preview-box">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="small fw-bold text-primary"><i class="fas fa-eye me-1"></i>พรีวิวไฟล์ PDF ก่อนเสนอเซ็น</span>
-                        <a id="openPreviewNewTabBtn" href="#" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.76rem;">
+                        <a id="openPreviewNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.76rem;">
                             เปิดเต็มจอ
                         </a>
                     </div>
@@ -1434,9 +1462,12 @@
         try {
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
             const pagesToRender = Math.min(pdf.numPages, maxPages);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const renderScale = window.innerWidth <= 768 ? 1.35 * dpr : 1.5 * dpr;
+
             for (let pageNum = 1; pageNum <= pagesToRender; pageNum++) {
                 const page = await pdf.getPage(pageNum);
-                const viewport = page.getViewport({ scale: 1.1 });
+                const viewport = page.getViewport({ scale: renderScale });
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 canvas.width = viewport.width;
@@ -1780,9 +1811,9 @@
                 <div id="swalEditPreviewBox" class="pdf-preview-box">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small fw-bold text-primary"><i class="fas fa-eye me-1"></i>พรีวิวไฟล์ PDF ใหม่</span>
-                        <a id="swalEditOpenTab" href="#" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.74rem;">เปิดเต็มจอ</a>
+                        <a id="swalEditOpenTab" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.74rem;">เปิดเต็มจอ</a>
                     </div>
-                    <div id="swalEditCanvasWrap" class="pdf-canvas-wrap"></div>
+                    <div id="swalEditCanvasWrap" class="pdf-preview-sheet"></div>
                 </div>
             `,
             focusConfirm: false,
@@ -1815,7 +1846,7 @@
                     previewBox.style.display = 'block';
                     editPdfBuffer = await f.arrayBuffer();
                     const isMobile = window.innerWidth <= 768;
-                    await renderPdfToContainer(editPdfBuffer, wrap, isMobile ? 1 : 2);
+                    await renderPdfToContainer(editPdfBuffer, wrap, isMobile ? 2 : 3);
                 });
             },
             willClose: () => {
@@ -2360,6 +2391,8 @@
         const bookTitleVal = document.getElementById('bookTitle').value.trim();
         const senderNameVal = document.getElementById('senderName').value;
         const remarksVal = document.getElementById('remarks').value.trim() || "-";
+        const confirmPreviewUrl = previewObjectUrl || URL.createObjectURL(file);
+        const revokeConfirmUrl = !previewObjectUrl;
 
         const confirmRes = await Swal.fire({
             title: 'ยืนยันการเสนอเซ็นหนังสือ',
@@ -2372,7 +2405,12 @@
                     <div class="confirm-summary-item"><strong>หมายเหตุ:</strong><span>${escapeHtml(remarksVal)}</span></div>
                     <div class="confirm-summary-item"><strong>ไฟล์แนบ:</strong><span>${escapeHtml(file.name)}</span></div>
                 </div>
-                <div id="swalPdfCanvasWrap" class="pdf-canvas-wrap"></div>
+                <div id="swalPdfCanvasWrap" class="pdf-preview-sheet"></div>
+                <div class="mt-2 text-center">
+                    <a href="${escapeHtml(confirmPreviewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-file-pdf me-1"></i> เปิดไฟล์ PDF เต็มจอ
+                    </a>
+                </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'ยืนยันส่งเสนอเซ็น',
@@ -2383,7 +2421,12 @@
                 if (wrap) {
                     const buf = currentPdfArrayBuffer || await file.arrayBuffer();
                     const isMobile = window.innerWidth <= 768;
-                    await renderPdfToContainer(buf, wrap, isMobile ? 1 : 2);
+                    await renderPdfToContainer(buf, wrap, isMobile ? 2 : 3);
+                }
+            },
+            willClose: () => {
+                if (revokeConfirmUrl && confirmPreviewUrl) {
+                    URL.revokeObjectURL(confirmPreviewUrl);
                 }
             }
         });
@@ -2487,7 +2530,8 @@
                 document.getElementById('pdfPreviewBox').style.display = 'block';
 
                 currentPdfArrayBuffer = await file.arrayBuffer();
-                await renderPdfToContainer(currentPdfArrayBuffer, document.getElementById('pdfPreviewCanvasWrap'), 3);
+                const isMobile = window.innerWidth <= 768;
+                await renderPdfToContainer(currentPdfArrayBuffer, document.getElementById('pdfPreviewCanvasWrap'), isMobile ? 2 : 3);
             }
         } else {
             fileSizeInfo.style.display = 'none';
@@ -2521,4 +2565,3 @@
 </script>
 </body>
 </html>
-
