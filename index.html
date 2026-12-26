@@ -436,13 +436,96 @@
             background: #ffffff;
             border-radius: 20px;
             padding: 14px 18px;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.05);
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
+        }
+
+        .history-search-bar {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .history-search-input-wrap {
+            position: relative;
+            flex: 1 1 260px;
+            min-width: 200px;
+        }
+
+        .history-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .history-search-input {
+            width: 100%;
+            padding: 9px 38px 9px 40px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.94rem;
+            color: #1e293b;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .history-search-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(26, 82, 118, 0.12);
+        }
+
+        .btn-clear-search {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #64748b;
+            padding: 4px 7px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-clear-search:hover {
+            color: #0f172a;
+            background: #e2e8f0;
+        }
+
+        .history-status-filter {
+            width: auto;
+            min-width: 165px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .history-search-meta {
+            font-size: 0.84rem;
+            color: #64748b;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
         .btn-back-create-app {
@@ -826,6 +909,10 @@
             .btn-view-pending-pdf, .btn-retire-pdf, .btn-view-reviewed { padding: 11px 10px; font-size: 0.82rem; gap: 6px; border-radius: 13px; }
             .btn-add-note, .btn-reconsider, .btn-check-overwrite { padding: 10px 10px; font-size: 0.82rem; border-radius: 13px; }
             .history-topbar { padding: 12px 14px; border-radius: 16px; }
+            .history-search-bar { padding: 10px 12px; border-radius: 16px; gap: 8px; }
+            .history-search-input { font-size: 0.88rem; padding: 8px 36px 8px 36px; }
+            .history-status-filter { width: 100%; font-size: 0.86rem; padding: 8px 12px; }
+            .history-search-meta { width: 100%; text-align: right; font-size: 0.8rem; }
             .btn-back-create-app { padding: 9px 14px; font-size: 0.82rem; border-radius: 12px; }
             .btn-refresh-history { padding: 8px 12px; font-size: 0.8rem; border-radius: 12px; }
             .mobile-item-card { padding: 13px 14px; border-radius: 16px; }
@@ -948,6 +1035,39 @@
             <button type="button" class="btn-refresh-history" onclick="refreshHistoryView()">
                 <i class="fas fa-sync-alt"></i> รีเฟรช
             </button>
+        </div>
+
+        <div class="history-search-bar" id="historySearchBar">
+            <div class="history-search-input-wrap">
+                <i class="fas fa-magnifying-glass history-search-icon"></i>
+                <input
+                    type="search"
+                    id="historySearchInput"
+                    class="history-search-input"
+                    placeholder="ค้นหาเรื่อง วันที่ ผู้เสนอเซ็น หรือหมายเหตุ ผอ...."
+                    oninput="applyHistorySearchFilter()"
+                    autocomplete="off"
+                >
+                <button
+                    type="button"
+                    id="clearHistorySearchBtn"
+                    class="btn-clear-search"
+                    onclick="clearHistorySearch()"
+                    title="ล้างคำค้นหา"
+                >
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <select
+                id="historyStatusFilter"
+                class="history-status-filter"
+                onchange="applyHistorySearchFilter()"
+            >
+                <option value="all">ทุกสถานะ</option>
+                <option value="รอพิจารณา">รอพิจารณา</option>
+                <option value="พิจารณาแล้ว">พิจารณาแล้ว</option>
+            </select>
+            <span id="historySearchCount" class="history-search-meta">0 รายการ</span>
         </div>
 
         <div id="noUserNotice" class="alert alert-warning rounded-4 text-center" style="display: none; font-size: 0.85rem;">
@@ -1084,7 +1204,9 @@
     const loading = document.getElementById('loadingOverlay');
 
     let allRecords = [];
+    let scopedHistoryData = [];
     let filteredData = [];
+    let currentHistoryUserName = '';
     let currentPage = 1;
     const rowsPerPage = 10;
     let currentUserName = '';
@@ -1403,6 +1525,60 @@
         await openHistoryView();
     }
 
+    function applyHistorySearchFilter() {
+        const inputEl = document.getElementById('historySearchInput');
+        const clearBtn = document.getElementById('clearHistorySearchBtn');
+        const statusEl = document.getElementById('historyStatusFilter');
+        const countEl = document.getElementById('historySearchCount');
+
+        const query = String(inputEl ? inputEl.value : '').trim().toLowerCase();
+        const statusFilter = statusEl ? statusEl.value : 'all';
+
+        if (clearBtn) {
+            clearBtn.style.display = query ? 'inline-flex' : 'none';
+        }
+
+        const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+
+        filteredData = scopedHistoryData.filter(item => {
+            const itemStatus = item.status === 'พิจารณาแล้ว' ? 'พิจารณาแล้ว' : 'รอพิจารณา';
+            if (statusFilter !== 'all' && itemStatus !== statusFilter) {
+                return false;
+            }
+            if (!tokens.length) return true;
+
+            const hay = [
+                item.title,
+                item.name,
+                item.remarks,
+                item.directorNote,
+                itemStatus,
+                item.date,
+                formatDateThai(item.date)
+            ].join(' ').toLowerCase();
+
+            return tokens.every(tok => hay.includes(tok));
+        });
+
+        if (countEl) {
+            countEl.textContent = (query || statusFilter !== 'all')
+                ? `พบ ${filteredData.length} / ${scopedHistoryData.length} รายการ`
+                : `${scopedHistoryData.length} รายการ`;
+        }
+
+        currentPage = 1;
+        displayHistoryData(currentHistoryUserName, Boolean(query || statusFilter !== 'all'));
+    }
+
+    function clearHistorySearch() {
+        const inputEl = document.getElementById('historySearchInput');
+        const statusEl = document.getElementById('historyStatusFilter');
+        if (inputEl) inputEl.value = '';
+        if (statusEl) statusEl.value = 'all';
+        applyHistorySearchFilter();
+        if (inputEl) inputEl.focus();
+    }
+
     async function openHistoryView() {
         if (isDirectorMode) return;
         initUserBadge();
@@ -1417,23 +1593,23 @@
 
         const selectedSender = (document.getElementById('senderName').value || '').trim();
         const activeUserName = currentUserName || selectedSender;
+        currentHistoryUserName = activeUserName;
 
         if (currentUserRole === 'admin') {
             noticeEl.style.display = 'none';
-            filteredData = allRecords.slice().reverse();
+            scopedHistoryData = allRecords.slice().reverse();
         } else if (activeUserName) {
             noticeEl.style.display = 'none';
             const normUser = normalizePersonName(activeUserName);
-            filteredData = allRecords
+            scopedHistoryData = allRecords
                 .filter(r => normalizePersonName(r.name) === normUser)
                 .reverse();
         } else {
             noticeEl.style.display = 'block';
-            filteredData = [];
+            scopedHistoryData = [];
         }
 
-        currentPage = 1;
-        displayHistoryData(activeUserName);
+        applyHistorySearchFilter();
     }
 
     function syncAdminTableHeader() {
@@ -1459,7 +1635,7 @@
         }
     }
 
-    function displayHistoryData(activeUserName = '') {
+    function displayHistoryData(activeUserName = '', isSearchActive = false) {
         const isAdmin = currentUserRole === 'admin';
         syncAdminTableHeader();
 
@@ -1472,12 +1648,17 @@
         const colCount = isAdmin ? 5 : 4;
 
         if (items.length === 0) {
-            const emptyMsg = activeUserName
-                ? `ยังไม่มีประวัติการเสนอเซ็นของ "${escapeHtml(activeUserName)}"`
-                : 'กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณ';
+            const searchTerm = String(document.getElementById('historySearchInput')?.value || '').trim();
+            const emptyMsg = isSearchActive
+                ? (searchTerm ? `ไม่พบรายการที่ตรงกับ "${escapeHtml(searchTerm)}"` : 'ไม่พบรายการตามสถานะที่เลือก')
+                : (activeUserName
+                    ? `ยังไม่มีประวัติการเสนอเซ็นของ "${escapeHtml(activeUserName)}"`
+                    : 'กรุณาเข้าสู่ระบบจากหน้าหลักเพื่อดูประวัติการเสนอเซ็นของคุณ');
             tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center py-4 text-muted">${emptyMsg}</td></tr>`;
             mobileCards.innerHTML = `<div class="mobile-item-card empty-history-msg" title="${escapeHtml(emptyMsg)}">${emptyMsg}</div>`;
             document.getElementById('pageInfo').textContent = '1 / 1';
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
             return;
         }
 
@@ -1553,7 +1734,9 @@
         const nextPage = currentPage + dir;
         if (nextPage < 1 || nextPage > totalPages) return;
         currentPage = nextPage;
-        displayHistoryData(currentUserName);
+        const query = String(document.getElementById('historySearchInput')?.value || '').trim();
+        const statusFilter = document.getElementById('historyStatusFilter')?.value || 'all';
+        displayHistoryData(currentHistoryUserName, Boolean(query || statusFilter !== 'all'));
         window.scrollTo(0, 0);
     }
 
@@ -2338,3 +2521,4 @@
 </script>
 </body>
 </html>
+
